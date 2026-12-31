@@ -17,7 +17,7 @@ public sealed class PresetsViewModelTests
     {
         var config = new AppConfig { Presets = [new("A", Dot), new("B", Wide), new("C", new())], ActivePreset = 1, Current = Wide };
         // Hiçbir test diske yazmaz.
-        _main = new MainViewModel(new ConfigStore(Path.Combine(Path.GetTempPath(), "reticle-kullanilmaz")), config, _overlay, "en");
+        _main = new MainViewModel(new ConfigStore(Path.Combine(Path.GetTempPath(), "reticle-kullanilmaz")), config, _overlay, new AutoStart("yok", @"Software\ReticleTests\yok"), "en");
         _presets = _main.Presets;
     }
 

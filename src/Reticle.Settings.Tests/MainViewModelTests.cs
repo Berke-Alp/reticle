@@ -18,7 +18,7 @@ public sealed class MainViewModelTests : IDisposable
             Directory.Delete(_folder, recursive: true);
     }
 
-    private MainViewModel Create(AppConfig? config = null) => new(_store, config ?? new AppConfig(), _overlay, "en");
+    private MainViewModel Create(AppConfig? config = null) => new(_store, config ?? new AppConfig(), _overlay, new AutoStart("yok", @"Software\ReticleTests\yok"), "en");
 
     private static AppConfig WithGap(AppConfig config, int gap) => config with { Current = config.Current with { Gap = gap } };
 

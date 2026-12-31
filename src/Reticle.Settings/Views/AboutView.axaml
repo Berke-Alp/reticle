@@ -1,0 +1,54 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Reticle.Settings"
+             xmlns:core="using:Reticle.Core"
+             xmlns:vm="using:Reticle.Settings.ViewModels"
+             x:Class="Reticle.Settings.Views.AboutView"
+             x:DataType="vm:MainViewModel">
+  <UserControl.Styles>
+    <Style Selector="TextBlock.title">
+      <Setter Property="FontSize" Value="16" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Margin" Value="0,0,0,6" />
+    </Style>
+    <Style Selector="DockPanel > TextBlock">
+      <Setter Property="Foreground" Value="#DCE6DF" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="LineHeight" Value="20" />
+    </Style>
+  </UserControl.Styles>
+  <ScrollViewer Margin="0,0,-16,0">
+    <Border Classes="card" Padding="28,26" VerticalAlignment="Top" Margin="0,0,16,0">
+      <StackPanel Spacing="20">
+        <StackPanel Orientation="Horizontal" Spacing="20">
+          <Border Width="76" Height="76" CornerRadius="18" Background="#101412">
+            <Path Data="{StaticResource Logo}" Fill="{StaticResource Accent}" Width="56" Height="56" Stretch="Uniform" />
+          </Border>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="{x:Static core:AppInfo.Name}" FontSize="26" FontWeight="Bold" />
+            <TextBlock Text="{Binding VersionText}" Foreground="{StaticResource Accent}" />
+          </StackPanel>
+        </StackPanel>
+
+        <StackPanel>
+          <TextBlock Classes="title" Text="{l:Say AboutWhat}" />
+          <TextBlock Text="{l:Say AboutWhatText}" Foreground="#B9C6BE" TextWrapping="Wrap" LineHeight="22"
+                     MaxWidth="680" HorizontalAlignment="Left" />
+        </StackPanel>
+
+        <StackPanel Spacing="6">
+          <TextBlock Classes="title" Text="{l:Say AboutHow}" Margin="0" />
+          <DockPanel><TextBlock Text="•" Margin="4,0,10,0" /><TextBlock Text="{l:Say AboutStep1}" /></DockPanel>
+          <DockPanel><TextBlock Text="•" Margin="4,0,10,0" /><TextBlock Text="{l:Say AboutStep2}" /></DockPanel>
+          <DockPanel><TextBlock Text="•" Margin="4,0,10,0" /><TextBlock Text="{l:Say AboutStep3}" /></DockPanel>
+          <DockPanel><TextBlock Text="•" Margin="4,0,10,0" /><TextBlock Text="{l:Say AboutStep4}" /></DockPanel>
+          <DockPanel><TextBlock Text="•" Margin="4,0,10,0" /><TextBlock Text="{l:Say AboutStep5}" /></DockPanel>
+        </StackPanel>
+
+        <Border BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="0,18,0,0">
+          <TextBlock Text="{l:Say AboutThanks}" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource Accent}" TextWrapping="Wrap" />
+        </Border>
+      </StackPanel>
+    </Border>
+  </ScrollViewer>
+</UserControl>

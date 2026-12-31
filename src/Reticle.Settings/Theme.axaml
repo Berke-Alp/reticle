@@ -61,7 +61,9 @@
     <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#0B1A10" />
     <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="#0B1A10" />
 
+    <!-- Kendi odak çerçevesi olan temalarda Avalonia'nın köşeli çerçevesi kapatılır. -->
     <ControlTheme x:Key="Tile" TargetType="RadioButton">
+      <Setter Property="FocusAdorner" Value="{x:Null}" />
       <Setter Property="Height" Value="38" />
       <Setter Property="Cursor" Value="Hand" />
       <Setter Property="GroupName" Value="shape" />
@@ -89,6 +91,7 @@
 
     <!-- Yan yana seçenekler; Border.segments içinde durur. -->
     <ControlTheme x:Key="Segment" TargetType="RadioButton">
+      <Setter Property="FocusAdorner" Value="{x:Null}" />
       <Setter Property="Height" Value="32" />
       <Setter Property="Padding" Value="12,0" />
       <Setter Property="Cursor" Value="Hand" />
@@ -117,6 +120,7 @@
 
     <!-- Renk seçenekleri: seçili olanın çevresinde halka. -->
     <ControlTheme x:Key="SwatchItem" TargetType="ListBoxItem">
+      <Setter Property="FocusAdorner" Value="{x:Null}" />
       <Setter Property="Cursor" Value="Hand" />
       <Setter Property="Template">
         <ControlTemplate>
@@ -148,6 +152,7 @@
 
     <!-- Kartın üst yarısı: tıklayınca nişangâhı uygular. -->
     <ControlTheme x:Key="PresetPreview" TargetType="Button">
+      <Setter Property="FocusAdorner" Value="{x:Null}" />
       <Setter Property="Height" Value="136" />
       <Setter Property="Cursor" Value="Hand" />
       <Setter Property="HorizontalAlignment" Value="Stretch" />
@@ -167,6 +172,7 @@
     </ControlTheme>
 
     <ControlTheme x:Key="NavButton" TargetType="RadioButton">
+      <Setter Property="FocusAdorner" Value="{x:Null}" />
       <Setter Property="Height" Value="44" />
       <Setter Property="Padding" Value="14,0" />
       <Setter Property="Cursor" Value="Hand" />
@@ -202,6 +208,7 @@
     </ControlTheme>
 
     <ControlTheme x:Key="Switch" TargetType="ToggleButton">
+      <Setter Property="FocusAdorner" Value="{x:Null}" />
       <Setter Property="Width" Value="40" />
       <Setter Property="Height" Value="22" />
       <Setter Property="Cursor" Value="Hand" />
@@ -223,7 +230,36 @@
       </Style>
     </ControlTheme>
 
+    <ControlTheme x:Key="HotkeyButton" TargetType="Button">
+      <Setter Property="FocusAdorner" Value="{x:Null}" />
+      <Setter Property="MinWidth" Value="170" />
+      <Setter Property="Height" Value="42" />
+      <Setter Property="Padding" Value="16,0" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="BorderBrush" Value="#3A4740" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border CornerRadius="10" Background="#121614" BorderThickness="1" BorderBrush="{TemplateBinding BorderBrush}">
+            <ContentPresenter Content="{TemplateBinding Content}" Padding="{TemplateBinding Padding}"
+                              HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^:pointerover">
+        <Setter Property="BorderBrush" Value="#7E8A84" />
+      </Style>
+      <Style Selector="^:focus-visible">
+        <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
+      </Style>
+      <Style Selector="^.listening">
+        <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
+        <Setter Property="Foreground" Value="{StaticResource Accent}" />
+      </Style>
+    </ControlTheme>
+
     <ControlTheme x:Key="CaptionButton" TargetType="Button">
+      <Setter Property="FocusAdorner" Value="{x:Null}" />
       <Setter Property="Width" Value="40" />
       <Setter Property="Height" Value="32" />
       <Setter Property="Background" Value="Transparent" />
@@ -298,6 +334,28 @@
     <Setter Property="Margin" Value="-9,0,0,0" />
     <Setter Property="CornerRadius" Value="7" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <!-- Ayarlar sayfasındaki satırlar. -->
+  <Style Selector="Border.row">
+    <Setter Property="Padding" Value="0,20" />
+    <Setter Property="BorderBrush" Value="{StaticResource Line}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+  </Style>
+  <Style Selector="Border.row:nth-last-child(1)">
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="TextBlock.rowTitle">
+    <Setter Property="FontSize" Value="15" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="TextBlock.rowNote">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Foreground" Value="{StaticResource InkMuted}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="TextBlock.rowNote.warning">
+    <Setter Property="Foreground" Value="{StaticResource Warning}" />
   </Style>
   <Style Selector="Border.section">
     <Setter Property="BorderBrush" Value="{StaticResource Line}" />

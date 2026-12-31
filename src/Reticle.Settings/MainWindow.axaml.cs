@@ -8,6 +8,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Reticle.Core;
 using Reticle.Core.Localization;
+using Reticle.Settings.Controls;
 using Reticle.Settings.ViewModels;
 
 namespace Reticle.Settings;
@@ -27,7 +28,7 @@ public partial class MainWindow : Window
         MaximizeButton.Click += (_, _) => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
         CloseButton.Click += (_, _) => Close();
 
-        AddHandler(PointerPressedEvent, LeaveTextBox, RoutingStrategies.Tunnel);
+        AddHandler(PointerPressedEvent, LeaveInput, RoutingStrategies.Tunnel);
 
         var poll = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
         poll.Tick += (_, _) => viewModel.RefreshVisibility();
@@ -66,10 +67,10 @@ public partial class MainWindow : Window
             UpdateMaximizeButton();
     }
 
-    /// <summary>Boş bir yere tıklamak da yazmayı bitirir; Avalonia odağı kendiliğinden bırakmıyor.</summary>
-    private void LeaveTextBox(object? sender, PointerPressedEventArgs e)
+    /// <summary>Boş bir yere tıklamak da yazmayı veya kısayol beklemeyi bitirir; Avalonia odağı kendiliğinden bırakmıyor.</summary>
+    private void LeaveInput(object? sender, PointerPressedEventArgs e)
     {
-        if (FocusManager?.GetFocusedElement() is TextBox box && e.Source is Visual target && !box.IsVisualAncestorOf(target))
+        if (FocusManager?.GetFocusedElement() is Control box and (TextBox or HotkeyBox) && e.Source is Visual target && !box.IsVisualAncestorOf(target))
             FocusManager.Focus(null);
     }
 

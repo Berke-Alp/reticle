@@ -1,0 +1,58 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Reticle.Settings"
+             xmlns:c="using:Reticle.Settings.Controls"
+             xmlns:vm="using:Reticle.Settings.ViewModels"
+             x:Class="Reticle.Settings.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel">
+  <ScrollViewer Margin="0,0,-16,0">
+    <Border Classes="card" Padding="22,4" VerticalAlignment="Top" Margin="0,0,16,0">
+      <StackPanel>
+        <Border Classes="row">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20">
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Classes="rowTitle" Text="{l:Say Language}" />
+              <TextBlock Classes="rowNote" Text="{l:Say LanguageNote}" />
+            </StackPanel>
+            <Border Grid.Column="1" Classes="segments" VerticalAlignment="Center">
+              <StackPanel Orientation="Horizontal">
+                <RadioButton Theme="{StaticResource Segment}" GroupName="language" Content="Türkçe"
+                             IsChecked="{Binding Language, Converter={x:Static l:EnumMatch.Instance}, ConverterParameter=tr}" />
+                <RadioButton Theme="{StaticResource Segment}" GroupName="language" Content="English"
+                             IsChecked="{Binding Language, Converter={x:Static l:EnumMatch.Instance}, ConverterParameter=en}" />
+                <RadioButton Theme="{StaticResource Segment}" GroupName="language" Content="Русский"
+                             IsChecked="{Binding Language, Converter={x:Static l:EnumMatch.Instance}, ConverterParameter=ru}" />
+              </StackPanel>
+            </Border>
+          </Grid>
+        </Border>
+
+        <Border Classes="row">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20">
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Classes="rowTitle" Text="{l:Say StartWithWindows}" />
+              <TextBlock Classes="rowNote" Text="{l:Say StartWithWindowsNote}" />
+            </StackPanel>
+            <ToggleButton Grid.Column="1" Theme="{StaticResource Switch}" VerticalAlignment="Center"
+                          IsChecked="{Binding StartWithWindows}" AutomationProperties.Name="{l:Say StartWithWindows}" />
+          </Grid>
+        </Border>
+
+        <Border Classes="row">
+          <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+            <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+              <TextBlock Classes="rowTitle" Text="{l:Say Shortcut}" />
+              <TextBlock Classes="rowNote" Classes.warning="{Binding HasShortcutWarning}" Text="{Binding ShortcutNote}"
+                         AutomationProperties.LiveSetting="Polite" />
+            </StackPanel>
+            <c:HotkeyBox Grid.Column="1" Theme="{StaticResource HotkeyButton}" VerticalAlignment="Center"
+                         Classes.listening="{Binding IsListening}" Content="{Binding ShortcutText}"
+                         AutomationProperties.HelpText="{l:Say Shortcut}" />
+            <Button Grid.Column="2" Classes="secondary" MinHeight="42" VerticalAlignment="Center"
+                    Content="{l:Say Default}" Command="{Binding ResetShortcut}" />
+          </Grid>
+        </Border>
+      </StackPanel>
+    </Border>
+  </ScrollViewer>
+</UserControl>

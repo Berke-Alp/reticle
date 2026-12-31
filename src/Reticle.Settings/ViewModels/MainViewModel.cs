@@ -15,7 +15,7 @@ public sealed class MainViewModel : ViewModelBase
     private readonly DispatcherTimer _saveTimer;
     private bool? _overlayVisible;
 
-    public MainViewModel(ConfigStore store, AppConfig config, IOverlay overlay, string windowsLanguage)
+    public MainViewModel(ConfigStore store, AppConfig config, IOverlay overlay, AutoStart autoStart, string windowsLanguage)
     {
         _store = store;
         _overlay = overlay;
@@ -26,10 +26,12 @@ public sealed class MainViewModel : ViewModelBase
         _saveTimer.Tick += (_, _) => SaveNow();
         Editor = new EditorViewModel(this, store);
         Presets = new PresetsViewModel(this);
+        Settings = new SettingsViewModel(this, autoStart);
     }
 
     public EditorViewModel Editor { get; }
     public PresetsViewModel Presets { get; }
+    public SettingsViewModel Settings { get; }
 
     public AppConfig Config { get; private set; }
 
@@ -52,6 +54,11 @@ public sealed class MainViewModel : ViewModelBase
         Page.Settings => Text.Settings,
         _ => Text.About,
     });
+
+    public string VersionText => string.Format(Localizer.Say(Text.AboutVersion), typeof(AppInfo).Assembly.GetName().Version!.ToString(3));
+
+    /// <summary>Kayıtlı kısayol başka programda olduğu için şu an çalışmıyor.</summary>
+    public bool HotkeyBroken { get; private set => Set(ref field, value); }
 
     public bool SaveFailed { get; private set => Set(ref field, value); }
 
@@ -89,13 +96,13 @@ public sealed class MainViewModel : ViewModelBase
         var wasRunning = _overlayVisible is not null;
         SetOverlayVisible(_overlay.IsVisible());
         if (!wasRunning && _overlayVisible is not null)
-            _overlay.Send(Config);
+            Send(Config);
     }
 
     /// <summary>Değişikliği hemen uygular, diske gecikmeyle yazar.</summary>
     public SendResult Update(AppConfig next)
     {
-        var result = _overlay.Send(next);
+        var result = Send(next);
         if (result == SendResult.HotkeyTaken)
             next = next with { Hotkey = Config.Hotkey };
         Config = next;
@@ -106,6 +113,7 @@ public sealed class MainViewModel : ViewModelBase
         {
             Raise(nameof(Language));
             Raise(nameof(PageTitle));
+            Raise(nameof(VersionText));
         }
         _saveTimer.Stop();
         _saveTimer.Start();
@@ -132,6 +140,16 @@ public sealed class MainViewModel : ViewModelBase
             SaveFailed = true;
             _saveTimer.Start(); // Geçici bir kilit olabilir, tekrar dene.
         }
+    }
+
+    private SendResult Send(AppConfig next)
+    {
+        var result = _overlay.Send(next);
+        if (result == SendResult.Applied)
+            HotkeyBroken = false;
+        else if (result == SendResult.HotkeyTaken && next.Hotkey == Config.Hotkey)
+            HotkeyBroken = true;
+        return result;
     }
 
     private void SetOverlayVisible(bool? visible)

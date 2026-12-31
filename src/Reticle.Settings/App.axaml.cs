@@ -18,7 +18,8 @@ public partial class App : Application
         {
             var store = new ConfigStore(AppInfo.DataFolder);
             var config = store.LoadOrDefault(AppContext.BaseDirectory);
-            var window = new MainWindow(new MainViewModel(store, config, new OverlayClient(), SystemLanguage.Detect()));
+            var autoStart = new AutoStart(Path.Combine(AppContext.BaseDirectory, AppInfo.OverlayExe));
+            var window = new MainWindow(new MainViewModel(store, config, new OverlayClient(), autoStart, SystemLanguage.Detect()));
             desktop.MainWindow = window;
             SingleInstance.OnSecondLaunch(() => Dispatcher.UIThread.Post(window.BringToFront));
         }
