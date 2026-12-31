@@ -8,6 +8,7 @@ public enum CenterShape { Square, Circle, Diamond, Star, Heart, Roof }
 /// Varsayılanlar kurucu parametresidir: System.Text.Json, dosyada olmayan bir init özelliğini
 /// varsayılanına değil 0 değerine çekiyor.
 /// </remarks>
+/// <param name="CenterThickness">Merkezin içi boşken (<paramref name="CenterFilled"/> kapalı) kalan çerçevenin kalınlığı.</param>
 /// <param name="ImagePath">Doluysa çizim yerine bu PNG orijinal boyutunda gösterilir.</param>
 public sealed record CrosshairDesign(
     int LineLength = 8,
@@ -17,11 +18,14 @@ public sealed record CrosshairDesign(
     bool TStyle = false,
     CenterShape CenterShape = CenterShape.Square,
     int CenterSize = 0,
+    bool CenterFilled = true,
+    int CenterThickness = 2,
     int RingRadius = 0,
     int RingThickness = 2,
     int RingSegments = 1,
     int RingGapDegrees = 30,
     int Outline = 1,
+    string OutlineColor = "#000000",
     int Opacity = 100,
     string Color = "#00FF00",
     string? ImagePath = null)
@@ -36,11 +40,13 @@ public sealed record CrosshairDesign(
         Rotation = Math.Clamp(Rotation, 0, 359),
         CenterShape = Enum.IsDefined(CenterShape) ? CenterShape : CenterShape.Square,
         CenterSize = Math.Clamp(CenterSize, 0, 40),
+        CenterThickness = Math.Clamp(CenterThickness, 1, 10),
         RingRadius = Math.Clamp(RingRadius, 0, 60),
         RingThickness = Math.Clamp(RingThickness, 1, 10),
         RingSegments = Math.Clamp(RingSegments, 1, 4),
         RingGapDegrees = Math.Clamp(RingGapDegrees, 5, 80),
         Outline = Math.Clamp(Outline, 0, 3),
+        OutlineColor = Palette.TryParseHex(OutlineColor, out var outlineHex) ? outlineHex : Default.OutlineColor,
         Opacity = Math.Clamp(Opacity, 10, 100),
         Color = Palette.TryParseHex(Color, out var hex) ? hex : Default.Color,
     };

@@ -12,6 +12,9 @@ public static class CrosshairRenderer
     // 1.0.5'te elmas, aynı boyuttaki kareden bu oranda büyük çiziliyordu.
     private const double DiamondScale = 1.35;
 
+    /// <summary>Çizimin dört yanında bırakılan pay: sivri köşelerin konturu ve kenar yumuşatma için.</summary>
+    public const int Padding = 2;
+
     public static CrosshairBitmap Render(CrosshairDesign design)
     {
         var d = FitCenterToLines(design.Clamped());
@@ -22,15 +25,15 @@ public static class CrosshairRenderer
         if (d.LineLength > 0)
             parts.Add(Lines(d));
         if (d.CenterSize > 0)
-            parts.Add(Center(d.CenterShape, d.CenterSize / 2.0));
+            parts.Add(d.CenterFilled ? Center(d.CenterShape, d.CenterSize / 2.0) : HollowCenter(d));
         if (d.RingRadius > 0)
             parts.Add(Ring(d));
         if (parts.Count == 0)
             return new CrosshairBitmap(size, pixels);
 
         double alpha = d.Opacity * 255 / 100;
-        var rgb = uint.Parse(d.Color.AsSpan(1), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
-        double r = rgb >> 16 & 255, g = rgb >> 8 & 255, b = rgb & 255;
+        var (r, g, b) = Rgb(d.Color);
+        var (outlineR, outlineG, outlineB) = Rgb(d.OutlineColor);
 
         for (var y = 0; y < size; y++)
             for (var x = 0; x < size; x++)
@@ -45,9 +48,11 @@ public static class CrosshairRenderer
                 if (fill <= 0 && outline <= 0)
                     continue;
 
-                var color = alpha / 255 * fill;
-                pixels[y * size + x] = Channel(alpha * (fill + outline * (1 - fill))) << 24
-                    | Channel(r * color) << 16 | Channel(g * color) << 8 | Channel(b * color);
+                // Kontur dolgunun altında kalır.
+                outline *= 1 - fill;
+                double Mix(double own, double edge) => alpha / 255 * (own * fill + edge * outline);
+                pixels[y * size + x] = Channel(alpha * (fill + outline)) << 24
+                    | Channel(Mix(r, outlineR)) << 16 | Channel(Mix(g, outlineG)) << 8 | Channel(Mix(b, outlineB));
             }
         return new CrosshairBitmap(size, pixels);
     }
@@ -62,6 +67,12 @@ public static class CrosshairRenderer
     internal static int MatchParity(int size, int reference) => size + (size + reference) % 2;
 
     private static double Coverage(double distance) => Math.Clamp(0.5 - distance, 0, 1);
+
+    private static (double R, double G, double B) Rgb(string hex)
+    {
+        var rgb = uint.Parse(hex.AsSpan(1), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
+        return (rgb >> 16 & 255, rgb >> 8 & 255, rgb & 255);
+    }
 
     private static uint Channel(double value) => (uint)Math.Round(value);
 
@@ -79,9 +90,8 @@ public static class CrosshairRenderer
             extent = Math.Max(extent, d.RingRadius + d.RingThickness / 2.0);
 
         // Boyutun tek/çift olması çizgi kalınlığını izler; yoksa çizgi ortaya oturmaz.
-        // 2 px pay, sivri köşelerin konturu ve kenar yumuşatma içindir.
         var parity = (d.LineLength > 0 ? d.LineThickness : d.CenterSize) % 2;
-        return 2 * ((int)Math.Ceiling(extent) + d.Outline + 2) + parity;
+        return 2 * ((int)Math.Ceiling(extent) + d.Outline + Padding) + parity;
     }
 
     /// <summary>1.0.5 boşluğu merkezden değil, çizgi kalınlığındaki orta kareden başlatır.</summary>
@@ -133,6 +143,19 @@ public static class CrosshairRenderer
             var angle = Math.Abs(Math.IEEERemainder(Math.Atan2(x, -y) - turn, step));
             var toGapEdge = r * Math.Sin(Math.Clamp(halfGap - angle, -Math.PI / 2, Math.PI / 2));
             return Math.Max(Math.Abs(r - radius) - half, toGapEdge);
+        };
+    }
+
+    /// <summary>Şeklin kenarından içeri doğru, istenen kalınlıkta bir çerçeve.</summary>
+    private static Func<double, double, double> HollowCenter(CrosshairDesign d)
+    {
+        var shape = Center(d.CenterShape, d.CenterSize / 2.0);
+        // Elmasın uzaklığı |x|+|y| ile ölçülüyor; kenara dik uzaklığın √2 katıdır.
+        var thickness = d.CenterThickness * (d.CenterShape == CenterShape.Diamond ? Math.Sqrt(2) : 1);
+        return (x, y) =>
+        {
+            var distance = shape(x, y);
+            return Math.Max(distance, -distance - thickness);
         };
     }
 

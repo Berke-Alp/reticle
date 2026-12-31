@@ -7,4 +7,8 @@
     <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
     <InvariantGlobalization>true</InvariantGlobalization>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- Varsayılan bütçe onlarca MB: sürgü sürüklerken çöp birikip RAM 55 MB oluyordu, bununla 31 MB. -->
+    <RuntimeHostConfigurationOption Include="System.GC.Gen0MaxBudget" Value="2097152" />
+  </ItemGroup>
 </Project>

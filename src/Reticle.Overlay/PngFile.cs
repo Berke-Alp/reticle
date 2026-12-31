@@ -1,3 +1,4 @@
+using static Reticle.Core.PngInfo;
 using static Reticle.Overlay.Native;
 
 namespace Reticle.Overlay;
@@ -5,8 +6,6 @@ namespace Reticle.Overlay;
 /// <summary>Kendi PNG'sini kullananlar için. GDI+ yalnızca burada, yani gerekince yüklenir.</summary>
 internal static unsafe class PngFile
 {
-    private const int MaxSide = 1024;
-
     /// <returns>Premultiplied pikseller; dosya okunamıyorsa veya çok büyükse null.</returns>
     public static (int Width, int Height, uint[] Pixels)? TryLoad(string path)
     {

@@ -1,6 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:l="using:Reticle.Settings"
+        xmlns:v="using:Reticle.Settings.Views"
         xmlns:vm="using:Reticle.Settings.ViewModels"
         x:Class="Reticle.Settings.MainWindow"
         x:DataType="vm:MainViewModel"
@@ -95,8 +96,11 @@
         <TextBlock DockPanel.Dock="Top" IsVisible="{Binding SaveFailed}" Text="{l:Say SaveFailed}" Margin="20,0,20,14"
                    Foreground="{StaticResource Warning}" TextWrapping="Wrap" />
 
-        <!-- Görev 8-10: sayfalar buraya gelecek. -->
-        <Border Classes="card" Margin="20,0,20,20" />
+        <Panel Margin="20,0,20,20">
+          <v:EditorView DataContext="{Binding Editor}"
+                        IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).Page, Converter={x:Static l:EnumMatch.Instance}, ConverterParameter={x:Static vm:Page.Editor}}" />
+          <!-- Görev 9-10: diğer sayfalar buraya gelecek. -->
+        </Panel>
       </DockPanel>
     </DockPanel>
   </Panel>

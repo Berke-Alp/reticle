@@ -32,6 +32,116 @@
     <StreamGeometry x:Key="IconMaximize">M1 1H11V11H1Z</StreamGeometry>
     <StreamGeometry x:Key="IconRestore">M1 3.5H8.5V11H1ZM3.5 3.5V1H11V8.5H8.5</StreamGeometry>
     <StreamGeometry x:Key="IconClose">M1 1L11 11M11 1L1 11</StreamGeometry>
+    <StreamGeometry x:Key="ShapeSquare">M-9 -9L9 -9L9 9L-9 9Z</StreamGeometry>
+    <StreamGeometry x:Key="ShapeCircle">M9 0A9 9 0 1 1 -9 0A9 9 0 1 1 9 0Z</StreamGeometry>
+    <StreamGeometry x:Key="ShapeDiamond">M0 -9L9 0L0 9L-9 0Z</StreamGeometry>
+    <StreamGeometry x:Key="ShapeStar">M0 -9L2.22 -3.06L8.56 -2.78L3.59 1.17L5.29 7.28L0 3.78L-5.29 7.28L-3.59 1.17L-8.56 -2.78L-2.22 -3.06Z</StreamGeometry>
+    <StreamGeometry x:Key="ShapeHeart">M0 8.55C-4.5 4.95 -9 1.35 -9 -3.15C-9 -9 -1.8 -9.45 0 -3.78C1.8 -9.45 9 -9 9 -3.15C9 1.35 4.5 4.95 0 8.55Z</StreamGeometry>
+    <StreamGeometry x:Key="ShapeRoof">M0 -6.75L9 6.3L4.95 6.3L0 -0.9L-4.95 6.3L-9 6.3Z</StreamGeometry>
+
+    <!-- Fluent sürgüsü ve onay kutusu, uygulamanın renkleriyle. -->
+    <GridLength x:Key="SliderPreContentMargin">8</GridLength>
+    <GridLength x:Key="SliderPostContentMargin">8</GridLength>
+    <x:Double x:Key="SliderTrackThemeHeight">4</x:Double>
+    <x:Double x:Key="SliderHorizontalHeight">28</x:Double>
+    <x:Double x:Key="SliderHorizontalThumbWidth">16</x:Double>
+    <x:Double x:Key="SliderHorizontalThumbHeight">16</x:Double>
+    <SolidColorBrush x:Key="SliderTrackFill" Color="#3A4740" />
+    <SolidColorBrush x:Key="SliderTrackFillPointerOver" Color="#46524B" />
+    <SolidColorBrush x:Key="TextControlBackground" Color="#121614" />
+    <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#121614" />
+    <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#121614" />
+    <SolidColorBrush x:Key="TextControlBackgroundDisabled" Color="#1B201D" />
+    <SolidColorBrush x:Key="TextControlBorderBrush" Color="#3A4740" />
+    <SolidColorBrush x:Key="TextControlBorderBrushDisabled" Color="#2E3833" />
+    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#0B1A10" />
+    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#0B1A10" />
+    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="#0B1A10" />
+
+    <ControlTheme x:Key="Tile" TargetType="RadioButton">
+      <Setter Property="Height" Value="38" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="GroupName" Value="shape" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="frame" CornerRadius="9" Background="#222925" BorderThickness="1" BorderBrush="#3A4740">
+            <ContentPresenter Content="{TemplateBinding Content}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^:pointerover /template/ Border#frame">
+        <Setter Property="Background" Value="#2C352F" />
+      </Style>
+      <Style Selector="^:checked /template/ Border#frame">
+        <Setter Property="Background" Value="#23452F" />
+        <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
+      </Style>
+      <Style Selector="^:focus-visible /template/ Border#frame">
+        <Setter Property="BorderBrush" Value="White" />
+      </Style>
+      <Style Selector="^:disabled">
+        <Setter Property="Opacity" Value="0.4" />
+      </Style>
+    </ControlTheme>
+
+    <!-- Yan yana seçenekler; Border.segments içinde durur. -->
+    <ControlTheme x:Key="Segment" TargetType="RadioButton">
+      <Setter Property="Height" Value="32" />
+      <Setter Property="Padding" Value="12,0" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="frame" CornerRadius="8" Background="Transparent" BorderThickness="1" BorderBrush="Transparent">
+            <ContentPresenter Content="{TemplateBinding Content}" Padding="{TemplateBinding Padding}"
+                              HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^:pointerover /template/ Border#frame">
+        <Setter Property="Background" Value="#14FFFFFF" />
+      </Style>
+      <Style Selector="^:checked /template/ Border#frame">
+        <Setter Property="Background" Value="#23452F" />
+        <Setter Property="BorderBrush" Value="#3B8F5A" />
+      </Style>
+      <Style Selector="^:focus-visible /template/ Border#frame">
+        <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
+      </Style>
+      <Style Selector="^:disabled">
+        <Setter Property="Opacity" Value="0.4" />
+      </Style>
+    </ControlTheme>
+
+    <!-- Renk seçenekleri: seçili olanın çevresinde halka. -->
+    <ControlTheme x:Key="SwatchItem" TargetType="ListBoxItem">
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="frame" CornerRadius="{TemplateBinding CornerRadius}" BorderThickness="2" BorderBrush="#3A4740">
+            <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^:pointerover /template/ Border#frame">
+        <Setter Property="BorderBrush" Value="#7E8A84" />
+      </Style>
+      <Style Selector="^:selected /template/ Border#frame">
+        <Setter Property="BorderBrush" Value="White" />
+      </Style>
+      <Style Selector="^:focus-visible /template/ Border#frame">
+        <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
+      </Style>
+    </ControlTheme>
+    <ControlTheme x:Key="SwatchList" TargetType="ListBox">
+      <Setter Property="Template">
+        <ControlTemplate>
+          <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^:disabled">
+        <Setter Property="Opacity" Value="0.4" />
+      </Style>
+    </ControlTheme>
 
     <ControlTheme x:Key="NavButton" TargetType="RadioButton">
       <Setter Property="Height" Value="44" />
@@ -142,6 +252,123 @@
     <Setter Property="BorderBrush" Value="{StaticResource Line}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="14" />
+  </Style>
+
+  <Style Selector="Border.section">
+    <Setter Property="BorderBrush" Value="{StaticResource Line}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+    <Setter Property="Padding" Value="0,0,0,7" />
+  </Style>
+  <Style Selector="Border.section > TextBlock">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{StaticResource InkMuted}" />
+  </Style>
+  <Style Selector="Border.segments">
+    <Setter Property="Background" Value="#121614" />
+    <Setter Property="BorderBrush" Value="{StaticResource Line}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="11" />
+    <Setter Property="Padding" Value="3" />
+  </Style>
+  <Style Selector="Border.chip">
+    <Setter Property="Width" Value="12" />
+    <Setter Property="Height" Value="12" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="#7E8A84" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Path.shape">
+    <Setter Property="Width" Value="18" />
+    <Setter Property="Height" Value="18" />
+    <Setter Property="Stretch" Value="Uniform" />
+    <Setter Property="Fill" Value="{StaticResource InkSoft}" />
+  </Style>
+  <Style Selector="RadioButton:checked Path.shape">
+    <Setter Property="Fill" Value="{StaticResource Accent}" />
+  </Style>
+
+  <Style Selector="ListBox.swatches, ListBox.dots">
+    <Setter Property="Theme" Value="{StaticResource SwatchList}" />
+    <Setter Property="ItemContainerTheme" Value="{StaticResource SwatchItem}" />
+  </Style>
+  <Style Selector="ListBox.swatches ListBoxItem">
+    <Setter Property="CornerRadius" Value="7" />
+  </Style>
+  <Style Selector="ListBox.dots ListBoxItem">
+    <Setter Property="CornerRadius" Value="10" />
+  </Style>
+
+  <Style Selector="Button.primary, Button.secondary">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="14,6" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.primary">
+    <Setter Property="MinHeight" Value="40" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="Button.primary">
+    <Setter Property="Background" Value="{StaticResource Accent}" />
+    <Setter Property="Foreground" Value="#0B1A10" />
+  </Style>
+  <Style Selector="Button.primary:pointerover /template/ ContentPresenter, Button.primary:pressed /template/ ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource Accent}" />
+    <Setter Property="Foreground" Value="#0B1A10" />
+  </Style>
+  <Style Selector="Button.primary:pointerover">
+    <Setter Property="Opacity" Value="0.9" />
+  </Style>
+  <Style Selector="Button.secondary">
+    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="Background" Value="#26302A" />
+    <Setter Property="BorderBrush" Value="#3A4740" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="Button.secondary:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="#303C35" />
+    <Setter Property="BorderBrush" Value="#4A5A51" />
+  </Style>
+  <!-- Sıfırla tek başınayken satırı doldurur. -->
+  <Style Selector="Button#ResetButton">
+    <Setter Property="Grid.ColumnSpan" Value="2" />
+  </Style>
+  <Style Selector="Button#ResetButton.beside">
+    <Setter Property="Grid.Column" Value="1" />
+    <Setter Property="Grid.ColumnSpan" Value="1" />
+    <Setter Property="Margin" Value="4,0,0,0" />
+  </Style>
+
+  <Style Selector="TextBox.hex">
+    <Setter Property="FontFamily" Value="Consolas" />
+    <Setter Property="CornerRadius" Value="9" />
+    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBox.hex.invalid /template/ Border#PART_BorderElement">
+    <Setter Property="BorderBrush" Value="#FF7A6B" />
+  </Style>
+
+  <Style Selector="StackPanel#ShapeColumn">
+    <Setter Property="Margin" Value="0,0,12,0" />
+  </Style>
+  <Style Selector="StackPanel#LookColumn">
+    <Setter Property="Grid.Column" Value="1" />
+    <Setter Property="Margin" Value="12,0,0,0" />
+  </Style>
+  <Style Selector="Window.narrow StackPanel#ShapeColumn">
+    <Setter Property="Grid.ColumnSpan" Value="2" />
+    <Setter Property="Margin" Value="0" />
+  </Style>
+  <Style Selector="Window.narrow StackPanel#LookColumn">
+    <Setter Property="Grid.Row" Value="1" />
+    <Setter Property="Grid.Column" Value="0" />
+    <Setter Property="Grid.ColumnSpan" Value="2" />
+    <Setter Property="Margin" Value="0,18,0,0" />
   </Style>
 
   <!-- Dar pencere: menü sadece ikon. -->

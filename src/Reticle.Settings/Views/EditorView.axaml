@@ -1,0 +1,176 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Reticle.Settings"
+             xmlns:c="using:Reticle.Settings.Controls"
+             xmlns:core="using:Reticle.Core"
+             xmlns:vm="using:Reticle.Settings.ViewModels"
+             x:Class="Reticle.Settings.Views.EditorView"
+             x:DataType="vm:EditorViewModel">
+  <UserControl.DataTemplates>
+    <DataTemplate DataType="vm:SettingSlider">
+      <Grid ColumnDefinitions="88,*,52" MinHeight="28" IsEnabled="{Binding IsEnabled}">
+        <TextBlock Text="{Binding Label}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        <Slider Grid.Column="1" Minimum="{Binding Minimum}" Maximum="{Binding Maximum}" Value="{Binding Value}"
+                AutomationProperties.Name="{Binding Label}" />
+        <TextBlock Grid.Column="2" Text="{Binding Display}" Foreground="{StaticResource InkSoft}"
+                   HorizontalAlignment="Right" VerticalAlignment="Center" />
+      </Grid>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="*" MinWidth="250" />
+      <ColumnDefinition Width="2*" />
+    </Grid.ColumnDefinitions>
+
+    <Border Classes="card" Padding="16" Margin="0,0,14,0">
+      <Grid RowDefinitions="Auto,*,Auto">
+        <Border Classes="section">
+          <TextBlock Text="{l:Say Preview}" />
+        </Border>
+
+        <DockPanel Grid.Row="1" VerticalAlignment="Top" Margin="0,12">
+          <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto" Margin="0,10,0,0">
+            <TextBlock Text="{Binding #Preview.SizeText}" FontSize="13" Foreground="{StaticResource InkMuted}" VerticalAlignment="Center" />
+            <ListBox Grid.Column="1" Classes="dots" ItemsSource="{Binding Grounds}" SelectedItem="{Binding Ground}"
+                     AutomationProperties.Name="{l:Say Background}">
+              <ListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Orientation="Horizontal" Spacing="4" />
+                </ItemsPanelTemplate>
+              </ListBox.ItemsPanel>
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <Border Width="16" Height="16" CornerRadius="8" Background="{Binding}" />
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </Grid>
+          <Border CornerRadius="10" BorderThickness="1" BorderBrush="{StaticResource Line}" Background="{Binding Ground}"
+                  ClipToBounds="True" HorizontalAlignment="Center">
+            <c:CrosshairPreview Name="Preview" Design="{Binding Design}" Opacity="{Binding PreviewOpacity}" />
+          </Border>
+        </DockPanel>
+
+        <StackPanel Grid.Row="2" Spacing="8">
+          <StackPanel>
+            <TextBlock Text="{Binding ActiveName}" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+            <TextBlock Text="{Binding ActiveNote}" FontSize="13" Foreground="{StaticResource InkMuted}" TextWrapping="Wrap" />
+          </StackPanel>
+          <Button Classes="primary" Content="{l:Say SaveAsNew}" Command="{Binding SaveAsNew}" />
+          <Grid ColumnDefinitions="*,*">
+            <Button Classes="secondary" Content="{l:Say Update}" Command="{Binding UpdateActive}" IsVisible="{Binding CanUpdate}" Margin="0,0,4,0" />
+            <Button Name="ResetButton" Classes="secondary" Classes.beside="{Binding CanUpdate}" Content="{l:Say Reset}" Command="{Binding Reset}" />
+          </Grid>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Border Grid.Column="1" Classes="card">
+      <ScrollViewer>
+        <Grid ColumnDefinitions="8*,7*" RowDefinitions="Auto,Auto" Margin="18,16">
+          <StackPanel Name="ShapeColumn" Spacing="18">
+            <StackPanel Spacing="4">
+              <Border Classes="section"><TextBlock Text="{l:Say Lines}" /></Border>
+              <ItemsControl ItemsSource="{Binding LineSliders}" />
+              <CheckBox Content="{l:Say TStyle}" IsChecked="{Binding TStyle}" IsEnabled="{Binding IsDrawn}" />
+            </StackPanel>
+            <StackPanel Spacing="4">
+              <Border Classes="section"><TextBlock Text="{l:Say Center}" /></Border>
+              <UniformGrid Columns="6" ColumnSpacing="6" Margin="0,6,0,4" IsEnabled="{Binding IsDrawn}">
+                <RadioButton Theme="{StaticResource Tile}" ToolTip.Tip="{l:Say ShapeSquare}" AutomationProperties.Name="{l:Say ShapeSquare}"
+                             IsChecked="{Binding Shape, Converter={x:Static l:EnumMatch.Instance}, ConverterParameter={x:Static core:CenterShape.Square}}">
+                  <Path Classes="shape" Data="{StaticResource ShapeSquare}" />
+                </RadioButton>
+                <RadioButton Theme="{StaticResource Tile}" ToolTip.Tip="{l:Say ShapeCircle}" AutomationProperties.Name="{l:Say ShapeCircle}"
+                             IsChecked="{Binding Shape, Converter={x:Static l:EnumMatch.Instance}, ConverterParameter={x:Static core:CenterShape.Circle}}">
+                  <Path Classes="shape" Data="{StaticResource ShapeCircle}" />
+                </RadioButton>
+                <RadioButton Theme="{StaticResource Tile}" ToolTip.Tip="{l:Say ShapeDiamond}" AutomationProperties.Name="{l:Say ShapeDiamond}"
+                             IsChecked="{Binding Shape, Converter={x:Static l:EnumMatch.Instance}, ConverterParameter={x:Static core:CenterShape.Diamond}}">
+                  <Path Classes="shape" Data="{StaticResource ShapeDiamond}" />
+                </RadioButton>
+                <RadioButton Theme="{StaticResource Tile}" ToolTip.Tip="{l:Say ShapeStar}" AutomationProperties.Name="{l:Say ShapeStar}"
+                             IsChecked="{Binding Shape, Converter={x:Static l:EnumMatch.Instance}, ConverterParameter={x:Static core:CenterShape.Star}}">
+                  <Path Classes="shape" Data="{StaticResource ShapeStar}" />
+                </RadioButton>
+                <RadioButton Theme="{StaticResource Tile}" ToolTip.Tip="{l:Say ShapeHeart}" AutomationProperties.Name="{l:Say ShapeHeart}"
+                             IsChecked="{Binding Shape, Converter={x:Static l:EnumMatch.Instance}, ConverterParameter={x:Static core:CenterShape.Heart}}">
+                  <Path Classes="shape" Data="{StaticResource ShapeHeart}" />
+                </RadioButton>
+                <RadioButton Theme="{StaticResource Tile}" ToolTip.Tip="{l:Say ShapeRoof}" AutomationProperties.Name="{l:Say ShapeRoof}"
+                             IsChecked="{Binding Shape, Converter={x:Static l:EnumMatch.Instance}, ConverterParameter={x:Static core:CenterShape.Roof}}">
+                  <Path Classes="shape" Data="{StaticResource ShapeRoof}" />
+                </RadioButton>
+              </UniformGrid>
+              <ItemsControl ItemsSource="{Binding CenterSliders}" />
+              <CheckBox Content="{l:Say CenterFilled}" IsChecked="{Binding CenterFilled}" IsEnabled="{Binding IsDrawn}" />
+              <ItemsControl ItemsSource="{Binding HollowSliders}" IsVisible="{Binding CenterHollow}" />
+            </StackPanel>
+            <StackPanel Spacing="4">
+              <Border Classes="section"><TextBlock Text="{l:Say Ring}" /></Border>
+              <ItemsControl ItemsSource="{Binding RingSliders}" />
+            </StackPanel>
+          </StackPanel>
+
+          <StackPanel Name="LookColumn" Spacing="18">
+            <StackPanel Spacing="4">
+              <Border Classes="section"><TextBlock Text="{l:Say Color}" /></Border>
+              <Border Classes="segments" Margin="0,6,0,2" IsEnabled="{Binding IsDrawn}">
+                <UniformGrid Columns="2">
+                  <RadioButton Theme="{StaticResource Segment}" GroupName="colorTarget"
+                               IsChecked="{Binding ColorTarget, Converter={x:Static l:EnumMatch.Instance}, ConverterParameter={x:Static vm:ColorTarget.Crosshair}}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <Border Classes="chip" Background="{Binding Design.Color}" />
+                      <TextBlock Text="{l:Say Crosshair}" />
+                    </StackPanel>
+                  </RadioButton>
+                  <RadioButton Theme="{StaticResource Segment}" GroupName="colorTarget"
+                               IsChecked="{Binding ColorTarget, Converter={x:Static l:EnumMatch.Instance}, ConverterParameter={x:Static vm:ColorTarget.Outline}}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <Border Classes="chip" Background="{Binding Design.OutlineColor}" />
+                      <TextBlock Text="{l:Say Outline}" />
+                    </StackPanel>
+                  </RadioButton>
+                </UniformGrid>
+              </Border>
+              <ListBox Classes="swatches" ItemsSource="{Binding Swatches}" SelectedItem="{Binding Swatch}" IsEnabled="{Binding IsDrawn}"
+                       AutomationProperties.Name="{l:Say Color}" Margin="0,6,0,4">
+                <ListBox.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <UniformGrid Columns="6" ColumnSpacing="5" RowSpacing="5" />
+                  </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="x:String">
+                    <Border Height="24" CornerRadius="5" Background="{Binding}" />
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+              <Grid ColumnDefinitions="*,112" IsEnabled="{Binding IsDrawn}" Margin="0,2,0,4">
+                <TextBlock Text="HEX" VerticalAlignment="Center" />
+                <TextBox Name="HexBox" Grid.Column="1" Classes="hex" Classes.invalid="{Binding HexInvalid}" Text="{Binding Hex}" MaxLength="7"
+                         AutomationProperties.Name="HEX" />
+              </Grid>
+              <ItemsControl ItemsSource="{Binding RgbSliders}" />
+              <Border Height="1" Background="{StaticResource Line}" Margin="0,4" />
+              <ItemsControl ItemsSource="{Binding LookSliders}" />
+            </StackPanel>
+            <StackPanel Spacing="10">
+              <Border Classes="section"><TextBlock Text="{l:Say CustomImage}" /></Border>
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{l:Say CustomImageHint}" FontSize="13" Foreground="{StaticResource InkMuted}" TextWrapping="Wrap"
+                           VerticalAlignment="Center" Margin="0,0,10,0" />
+                <Button Name="BrowseButton" Grid.Column="1" Classes="secondary" Content="{l:Say Browse}" />
+              </Grid>
+              <TextBlock Text="{l:Say ImageRejected}" IsVisible="{Binding ImageRejected}" FontSize="13"
+                         Foreground="{StaticResource Warning}" TextWrapping="Wrap" />
+              <Button Classes="secondary" Content="{l:Say RemoveImage}" Command="{Binding RemoveImage}" IsVisible="{Binding HasImage}" />
+            </StackPanel>
+          </StackPanel>
+        </Grid>
+      </ScrollViewer>
+    </Border>
+  </Grid>
+</UserControl>

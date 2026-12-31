@@ -13,6 +13,7 @@ public class CrosshairDesignTests
         Assert.Equal((CenterShape.Square, 0), (d.CenterShape, d.CenterSize));
         Assert.Equal((0, 2, 1, 30), (d.RingRadius, d.RingThickness, d.RingSegments, d.RingGapDegrees));
         Assert.Equal((1, 100, "#00FF00"), (d.Outline, d.Opacity, d.Color));
+        Assert.Equal((true, 2, "#000000"), (d.CenterFilled, d.CenterThickness, d.OutlineColor));
         Assert.Null(d.ImagePath);
     }
 
@@ -28,6 +29,7 @@ public class CrosshairDesignTests
             LineLength = v, LineThickness = v, Gap = v, Rotation = v, CenterSize = v, RingRadius = v,
             RingThickness = v, RingSegments = v, RingGapDegrees = v, Outline = v, Opacity = v,
             CenterShape = (CenterShape)v, Color = "bozuk",
+            CenterThickness = v, OutlineColor = "bozuk",
         }.Clamped();
 
         Assert.Equal((length, thickness, gap, rotation, center),
@@ -35,7 +37,8 @@ public class CrosshairDesignTests
         Assert.Equal((radius, ringThickness, segments, ringGap, outline, opacity),
             (d.RingRadius, d.RingThickness, d.RingSegments, d.RingGapDegrees, d.Outline, d.Opacity));
         Assert.Equal(CenterShape.Square, d.CenterShape);
-        Assert.Equal("#00FF00", d.Color);
+        Assert.Equal(("#00FF00", "#000000"), (d.Color, d.OutlineColor));
+        Assert.Equal(thickness, d.CenterThickness);
     }
 
     [Theory]
@@ -61,5 +64,6 @@ public class CrosshairDesignTests
         Assert.Equal(24, Palette.Colors.Distinct().Count());
         Assert.Equal(["#FFFFFF", "#00FF00", "#FFFF00", "#FF0000", "#40E0D0", "#FF8C00", "#FF69B4"], Palette.Legacy);
         Assert.All(Palette.Legacy, c => Assert.Contains(c, Palette.Colors));
+        Assert.Contains(CrosshairDesign.Default.OutlineColor, Palette.Colors); // siyaha geri dönülebilsin
     }
 }

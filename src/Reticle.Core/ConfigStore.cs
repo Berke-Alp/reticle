@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+
 namespace Reticle.Core;
 
 /// <summary>Ayarları verilen klasörde reticle.json olarak tutar.</summary>
@@ -42,6 +44,25 @@ public sealed class ConfigStore(string folder)
         var temp = _file + ".tmp";
         File.WriteAllBytes(temp, config.ToUtf8());
         File.Move(temp, _file, overwrite: true);
+    }
+
+    /// <summary>
+    /// Görseli ayar klasörüne kopyalar; asıl dosya taşınsa da nişangâh bozulmaz. Adı içeriğinden
+    /// türetilir: aynı görsel bir kez saklanır, farklı görsel eski bir preset'inkini ezmez.
+    /// </summary>
+    /// <returns>Kopyanın yolu; dosya kullanılabilir bir PNG değilse null.</returns>
+    public string? KeepImage(string source)
+    {
+        const long maxBytes = 16 << 20;
+        if (new FileInfo(source) is not { Exists: true, Length: <= maxBytes })
+            return null;
+        var content = File.ReadAllBytes(source);
+        if (!PngInfo.IsUsable(content))
+            return null;
+        Directory.CreateDirectory(folder);
+        var copy = Path.Combine(folder, Convert.ToHexString(SHA256.HashData(content), 0, 8) + ".png");
+        File.WriteAllBytes(copy, content);
+        return copy;
     }
 
     private static AppConfig Fresh() => new() { Presets = LegacyImporter.StarterPresets };

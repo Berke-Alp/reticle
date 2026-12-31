@@ -125,6 +125,52 @@ public class CrosshairRendererTests
     }
 
     [Fact]
+    public void Outline_can_have_its_own_color()
+    {
+        var b = CrosshairRenderer.Render(new() { OutlineColor = "#FF0000", Opacity = 50 });
+        Assert.Equal(0x7F7F0000u, At(b, 4, 0));
+        Assert.Equal(0x7F007F00u, At(b, 5, 0));
+    }
+
+    [Fact]
+    public void Hollow_square_keeps_only_a_crisp_frame()
+    {
+        var b = CrosshairRenderer.Render(Empty with { CenterSize = 12, CenterFilled = false, CenterThickness = 2, Outline = 1 });
+        Assert.Equal((Green, Green), (At(b, 5, 0), At(b, 4, 0)));
+        Assert.Equal((Black, Black), (At(b, 6, 0), At(b, 3, 0))); // kontur içte de var
+        Assert.Equal((0u, 0u), (At(b, 2, 0), At(b, 0, 0)));
+        Assert.All(b.Pixels, p => Assert.Contains(p, new[] { 0u, Black, Green }));
+    }
+
+    [Theory]
+    [InlineData(CenterShape.Square)]
+    [InlineData(CenterShape.Circle)]
+    [InlineData(CenterShape.Diamond)]
+    [InlineData(CenterShape.Star)]
+    [InlineData(CenterShape.Heart)]
+    public void Hollow_shapes_have_the_same_edge_but_an_empty_middle(CenterShape shape)
+    {
+        var filled = Empty with { CenterShape = shape, CenterSize = 40, Outline = 0 };
+        var solid = CrosshairRenderer.Render(filled);
+        var hollow = CrosshairRenderer.Render(filled with { CenterFilled = false, CenterThickness = 3 });
+        Assert.Equal(Green, At(solid, 0, 0));
+        Assert.Equal(0u, At(hollow, 0, 0));
+        Assert.Equal(solid.Size, hollow.Size);
+        var middle = solid.Size / 2 * solid.Size;
+        int Left(CrosshairBitmap b) => Array.FindIndex(b.Pixels, middle, p => p != 0);
+        Assert.Equal(Left(solid), Left(hollow));
+    }
+
+    [Fact]
+    public void Hollow_diamond_is_as_thick_as_asked()
+    {
+        var b = CrosshairRenderer.Render(Empty with { CenterShape = CenterShape.Diamond, CenterSize = 40, CenterFilled = false, CenterThickness = 5, Outline = 0 });
+        // 45 derecelik kenar yatayda √2 kat geniş görünür: 5 × 1,41 ≈ 7.
+        var row = b.Pixels.Skip(b.Size / 2 * b.Size + b.Size / 2).Take(b.Size / 2);
+        Assert.InRange(row.Sum(p => (p >> 24) / 255.0), 6.5, 7.6);
+    }
+
+    [Fact]
     public void Nothing_enabled_gives_a_blank_image()
     {
         var b = CrosshairRenderer.Render(Empty);

@@ -6,7 +6,7 @@ public static class Palette
 {
     public static IReadOnlyList<string> Colors { get; } =
     [
-        "#FFFFFF", "#C9D1CC", "#7E8A84", "#111513", "#FF0000", "#FF5A4D",
+        "#FFFFFF", "#C9D1CC", "#7E8A84", "#000000", "#FF0000", "#FF5A4D",
         "#FF8C00", "#FFB938", "#FFFF00", "#C8FF2E", "#00FF00", "#4DFF88",
         "#00C46A", "#40E0D0", "#00E5FF", "#38A6FF", "#3366FF", "#7A5CFF",
         "#B45CFF", "#FF4DF0", "#FF69B4", "#FFA8CF", "#C98A5A", "#F2D9A8",

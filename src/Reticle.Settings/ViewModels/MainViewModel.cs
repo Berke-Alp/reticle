@@ -24,7 +24,10 @@ public sealed class MainViewModel : ViewModelBase
         Localizer.Language = Language;
         _saveTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(800) };
         _saveTimer.Tick += (_, _) => SaveNow();
+        Editor = new EditorViewModel(this, store);
     }
+
+    public EditorViewModel Editor { get; }
 
     public AppConfig Config { get; private set; }
 
@@ -94,10 +97,11 @@ public sealed class MainViewModel : ViewModelBase
         if (result == SendResult.HotkeyTaken)
             next = next with { Hotkey = Config.Hotkey };
         Config = next;
+        var newLanguage = Localizer.Language != Language;
+        Localizer.Language = Language;
         Raise(nameof(Config));
-        if (Localizer.Language != Language)
+        if (newLanguage)
         {
-            Localizer.Language = Language;
             Raise(nameof(Language));
             Raise(nameof(PageTitle));
         }
