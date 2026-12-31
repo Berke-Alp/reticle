@@ -99,7 +99,9 @@
         <Panel Margin="20,0,20,20">
           <v:EditorView DataContext="{Binding Editor}"
                         IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).Page, Converter={x:Static l:EnumMatch.Instance}, ConverterParameter={x:Static vm:Page.Editor}}" />
-          <!-- Görev 9-10: diğer sayfalar buraya gelecek. -->
+          <v:PresetsView DataContext="{Binding Presets}"
+                         IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).Page, Converter={x:Static l:EnumMatch.Instance}, ConverterParameter={x:Static vm:Page.Presets}}" />
+          <!-- Görev 10: diğer sayfalar buraya gelecek. -->
         </Panel>
       </DockPanel>
     </DockPanel>

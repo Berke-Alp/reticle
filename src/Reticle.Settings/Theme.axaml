@@ -32,6 +32,9 @@
     <StreamGeometry x:Key="IconMaximize">M1 1H11V11H1Z</StreamGeometry>
     <StreamGeometry x:Key="IconRestore">M1 3.5H8.5V11H1ZM3.5 3.5V1H11V8.5H8.5</StreamGeometry>
     <StreamGeometry x:Key="IconClose">M1 1L11 11M11 1L1 11</StreamGeometry>
+    <StreamGeometry x:Key="IconRename">M3 13L4 10L11 3L13 5L6 12Z</StreamGeometry>
+    <StreamGeometry x:Key="IconReplace">M13 8A5 5 0 1 1 11.3 4.2M11.5 1.5V4.5H8.5</StreamGeometry>
+    <StreamGeometry x:Key="IconDelete">M4 4L12 12M12 4L4 12</StreamGeometry>
     <StreamGeometry x:Key="ShapeSquare">M-9 -9L9 -9L9 9L-9 9Z</StreamGeometry>
     <StreamGeometry x:Key="ShapeCircle">M9 0A9 9 0 1 1 -9 0A9 9 0 1 1 9 0Z</StreamGeometry>
     <StreamGeometry x:Key="ShapeDiamond">M0 -9L9 0L0 9L-9 0Z</StreamGeometry>
@@ -140,6 +143,26 @@
       </Setter>
       <Style Selector="^:disabled">
         <Setter Property="Opacity" Value="0.4" />
+      </Style>
+    </ControlTheme>
+
+    <!-- Kartın üst yarısı: tıklayınca nişangâhı uygular. -->
+    <ControlTheme x:Key="PresetPreview" TargetType="Button">
+      <Setter Property="Height" Value="136" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="frame" CornerRadius="13,13,0,0" Background="#131715" BorderThickness="1" BorderBrush="Transparent">
+            <ContentPresenter Content="{TemplateBinding Content}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^:pointerover /template/ Border#frame">
+        <Setter Property="Background" Value="#1B221E" />
+      </Style>
+      <Style Selector="^:focus-visible /template/ Border#frame">
+        <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
       </Style>
     </ControlTheme>
 
@@ -254,6 +277,28 @@
     <Setter Property="CornerRadius" Value="14" />
   </Style>
 
+  <Style Selector="Border.card.active">
+    <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
+  </Style>
+  <Style Selector="Button.tool">
+    <Setter Property="Width" Value="32" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Path.tool">
+    <Setter Property="Width" Value="16" />
+    <Setter Property="Height" Value="16" />
+    <Setter Property="Stroke" Value="{StaticResource InkSoft}" />
+    <Setter Property="StrokeThickness" Value="1.5" />
+    <Setter Property="StrokeLineCap" Value="Round" />
+    <Setter Property="StrokeJoin" Value="Round" />
+  </Style>
+  <Style Selector="TextBox.rename">
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Padding" Value="8,4" />
+    <Setter Property="Margin" Value="-9,0,0,0" />
+    <Setter Property="CornerRadius" Value="7" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
   <Style Selector="Border.section">
     <Setter Property="BorderBrush" Value="{StaticResource Line}" />
     <Setter Property="BorderThickness" Value="0,0,0,1" />
@@ -343,6 +388,10 @@
     <Setter Property="Margin" Value="4,0,0,0" />
   </Style>
 
+  <Style Selector="TextBox">
+    <Setter Property="SelectionBrush" Value="{StaticResource Accent}" />
+    <Setter Property="SelectionForegroundBrush" Value="#0B1A10" />
+  </Style>
   <Style Selector="TextBox.hex">
     <Setter Property="FontFamily" Value="Consolas" />
     <Setter Property="CornerRadius" Value="9" />

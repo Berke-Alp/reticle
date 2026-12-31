@@ -1,0 +1,62 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Reticle.Settings"
+             xmlns:c="using:Reticle.Settings.Controls"
+             xmlns:v="using:Reticle.Settings.Views"
+             xmlns:vm="using:Reticle.Settings.ViewModels"
+             x:Class="Reticle.Settings.Views.PresetsView"
+             x:DataType="vm:PresetsViewModel">
+  <DockPanel>
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,14">
+      <TextBlock Text="{Binding CountText}" Foreground="{StaticResource InkMuted}" VerticalAlignment="Center" />
+      <Button Grid.Column="1" Classes="primary" Content="{l:Say SaveCurrent}" Command="{Binding SaveCurrent}" />
+    </Grid>
+
+    <Panel>
+      <TextBlock Text="{l:Say NoPresets}" IsVisible="{Binding IsEmpty}" Foreground="{StaticResource InkMuted}"
+                 TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" Margin="20,60" />
+      <!-- Kaydırma çubuğu sayfanın kenar boşluğunda dursun, kartların üstüne binmesin. -->
+      <ScrollViewer Margin="0,0,-16,0">
+        <ItemsControl ItemsSource="{Binding Cards}" VerticalAlignment="Top" Margin="0,0,16,0">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <UniformGrid Columns="{Binding $parent[v:PresetsView].Columns}" ColumnSpacing="14" RowSpacing="14" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:PresetCard">
+              <Border Classes="card" Classes.active="{Binding IsActive}">
+                <StackPanel>
+                  <Button Theme="{StaticResource PresetPreview}" Command="{Binding Apply}"
+                          ToolTip.Tip="{l:Say Apply}" AutomationProperties.Name="{Binding ApplyLabel}">
+                    <c:CrosshairPreview Design="{Binding Design}" Height="120" Width="120" />
+                  </Button>
+                  <Grid ColumnDefinitions="*,Auto" Margin="14,8,8,8" MinHeight="32">
+                    <TextBlock Text="{Binding Name}" ToolTip.Tip="{Binding Name}" IsVisible="{Binding !IsEditing}" FontWeight="SemiBold"
+                               TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                    <c:RenameBox Grid.ColumnSpan="2" Classes="rename" Text="{Binding NameInput}" IsVisible="{Binding IsEditing}" MaxLength="24"
+                                 AutomationProperties.Name="{l:Say Rename}" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" IsVisible="{Binding !IsEditing}">
+                      <Button Theme="{StaticResource CaptionButton}" Classes="tool" Command="{Binding BeginRename}"
+                              ToolTip.Tip="{l:Say Rename}" AutomationProperties.Name="{l:Say Rename}">
+                        <Path Classes="tool" Data="{StaticResource IconRename}" />
+                      </Button>
+                      <Button Theme="{StaticResource CaptionButton}" Classes="tool" Command="{Binding ReplaceWithCurrent}"
+                              ToolTip.Tip="{l:Say ReplaceWithCurrent}" AutomationProperties.Name="{l:Say ReplaceWithCurrent}">
+                        <Path Classes="tool" Data="{StaticResource IconReplace}" />
+                      </Button>
+                      <Button Theme="{StaticResource CaptionButton}" Classes="tool" Command="{Binding Delete}"
+                              ToolTip.Tip="{l:Say Delete}" AutomationProperties.Name="{l:Say Delete}">
+                        <Path Classes="tool" Data="{StaticResource IconDelete}" />
+                      </Button>
+                    </StackPanel>
+                  </Grid>
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </Panel>
+  </DockPanel>
+</UserControl>

@@ -25,9 +25,11 @@ public sealed class MainViewModel : ViewModelBase
         _saveTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(800) };
         _saveTimer.Tick += (_, _) => SaveNow();
         Editor = new EditorViewModel(this, store);
+        Presets = new PresetsViewModel(this);
     }
 
     public EditorViewModel Editor { get; }
+    public PresetsViewModel Presets { get; }
 
     public AppConfig Config { get; private set; }
 

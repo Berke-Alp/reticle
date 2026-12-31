@@ -1,8 +1,11 @@
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Reticle.Core;
 using Reticle.Core.Localization;
 using Reticle.Settings.ViewModels;
@@ -23,6 +26,8 @@ public partial class MainWindow : Window
         MinimizeButton.Click += (_, _) => WindowState = WindowState.Minimized;
         MaximizeButton.Click += (_, _) => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
         CloseButton.Click += (_, _) => Close();
+
+        AddHandler(PointerPressedEvent, LeaveTextBox, RoutingStrategies.Tunnel);
 
         var poll = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
         poll.Tick += (_, _) => viewModel.RefreshVisibility();
@@ -59,6 +64,13 @@ public partial class MainWindow : Window
             Classes.Set("narrow", ClientSize.Width < NarrowBelow);
         else if (change.Property == WindowStateProperty && MaximizeButton is not null)
             UpdateMaximizeButton();
+    }
+
+    /// <summary>Boş bir yere tıklamak da yazmayı bitirir; Avalonia odağı kendiliğinden bırakmıyor.</summary>
+    private void LeaveTextBox(object? sender, PointerPressedEventArgs e)
+    {
+        if (FocusManager?.GetFocusedElement() is TextBox box && e.Source is Visual target && !box.IsVisualAncestorOf(target))
+            FocusManager.Focus(null);
     }
 
     private void UpdateMaximizeButton()
