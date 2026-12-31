@@ -1,0 +1,11 @@
+<Project>
+  <!-- CVE-2026-111497: SDK'nın getirdiği 10.0.12 derleyici paketi açık içeriyor, yamalı sürümü sabitle.
+       SDK 10.0.16 veya üstünü getirdiğinde bu dosya silinebilir. -->
+  <Target Name="PinPatchedILCompiler" BeforeTargets="ProcessFrameworkReferences">
+    <ItemGroup>
+      <KnownILCompilerPack Condition="'%(KnownILCompilerPack.TargetFramework)' == 'net10.0'">
+        <ILCompilerPackVersion>10.0.16</ILCompilerPackVersion>
+      </KnownILCompilerPack>
+    </ItemGroup>
+  </Target>
+</Project>

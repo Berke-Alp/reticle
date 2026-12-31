@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../Aot.props" />
+  <PropertyGroup>
+    <AssemblyName>Reticle</AssemblyName>
+    <RootNamespace>Reticle.Overlay</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ApplicationIcon>Assets/reticle.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Reticle.Core/Reticle.Core.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,47 @@
+namespace Reticle.Core;
+
+/// <summary>Sıra 1.0.5'in Shape değerleriyle (0-2) uyumludur; araya ekleme yapma.</summary>
+public enum CenterShape { Square, Circle, Diamond, Star, Heart, Roof }
+
+/// <summary>Bir nişangâhın bütün ayarları. Ölçüler fiziksel pikseldir, 0 olan parça kapalıdır.</summary>
+/// <remarks>
+/// Varsayılanlar kurucu parametresidir: System.Text.Json, dosyada olmayan bir init özelliğini
+/// varsayılanına değil 0 değerine çekiyor.
+/// </remarks>
+/// <param name="ImagePath">Doluysa çizim yerine bu PNG orijinal boyutunda gösterilir.</param>
+public sealed record CrosshairDesign(
+    int LineLength = 8,
+    int LineThickness = 2,
+    int Gap = 4,
+    int Rotation = 0,
+    bool TStyle = false,
+    CenterShape CenterShape = CenterShape.Square,
+    int CenterSize = 0,
+    int RingRadius = 0,
+    int RingThickness = 2,
+    int RingSegments = 1,
+    int RingGapDegrees = 30,
+    int Outline = 1,
+    int Opacity = 100,
+    string Color = "#00FF00",
+    string? ImagePath = null)
+{
+    public static CrosshairDesign Default { get; } = new();
+
+    public CrosshairDesign Clamped() => this with
+    {
+        LineLength = Math.Clamp(LineLength, 0, 40),
+        LineThickness = Math.Clamp(LineThickness, 1, 10),
+        Gap = Math.Clamp(Gap, 0, 20),
+        Rotation = Math.Clamp(Rotation, 0, 359),
+        CenterShape = Enum.IsDefined(CenterShape) ? CenterShape : CenterShape.Square,
+        CenterSize = Math.Clamp(CenterSize, 0, 40),
+        RingRadius = Math.Clamp(RingRadius, 0, 60),
+        RingThickness = Math.Clamp(RingThickness, 1, 10),
+        RingSegments = Math.Clamp(RingSegments, 1, 4),
+        RingGapDegrees = Math.Clamp(RingGapDegrees, 5, 80),
+        Outline = Math.Clamp(Outline, 0, 3),
+        Opacity = Math.Clamp(Opacity, 10, 100),
+        Color = Palette.TryParseHex(Color, out var hex) ? hex : Default.Color,
+    };
+}

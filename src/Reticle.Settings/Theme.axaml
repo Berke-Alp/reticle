@@ -1,0 +1,163 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Styles.Resources>
+    <SolidColorBrush x:Key="Accent" Color="#4DFF88" />
+    <SolidColorBrush x:Key="Ink" Color="#E8EFEA" />
+    <SolidColorBrush x:Key="InkSoft" Color="#C9D4CD" />
+    <SolidColorBrush x:Key="InkMuted" Color="#A9B8AF" />
+    <SolidColorBrush x:Key="Warning" Color="#FFB38A" />
+    <SolidColorBrush x:Key="Line" Color="#2E3833" />
+    <SolidColorBrush x:Key="CardFill" Color="#BD181C1A" />
+
+    <!-- Yarıçaplar mutlak: pencere büyüyünce glow yayılmaz. -->
+    <RadialGradientBrush x:Key="GlowTopLeft" Center="0,0" GradientOrigin="0,0" RadiusX="560" RadiusY="560">
+      <GradientStop Offset="0" Color="#5428D264" />
+      <GradientStop Offset="1" Color="#0028D264" />
+    </RadialGradientBrush>
+    <RadialGradientBrush x:Key="GlowTopRight" Center="100%,10%" GradientOrigin="100%,10%" RadiusX="460" RadiusY="460">
+      <GradientStop Offset="0" Color="#1F28D264" />
+      <GradientStop Offset="1" Color="#0028D264" />
+    </RadialGradientBrush>
+    <RadialGradientBrush x:Key="GlowButton" Center="36%,100%" GradientOrigin="36%,100%" RadiusX="110" RadiusY="46">
+      <GradientStop Offset="0" Color="#4D4DFF88" />
+      <GradientStop Offset="1" Color="#004DFF88" />
+    </RadialGradientBrush>
+
+    <StreamGeometry x:Key="Logo">M-1.3 -9.4L1.3 -9.4L1.3 -3.4L-1.3 -3.4ZM9.4 -1.3L9.4 1.3L3.4 1.3L3.4 -1.3ZM1.3 9.4L-1.3 9.4L-1.3 3.4L1.3 3.4ZM-9.4 1.3L-9.4 -1.3L-3.4 -1.3L-3.4 1.3ZM4.14 -12.74A13.4 13.4 0 0 1 12.74 -4.14L10.08 -3.28A10.6 10.6 0 0 0 3.28 -10.08ZM12.74 4.14A13.4 13.4 0 0 1 4.14 12.74L3.28 10.08A10.6 10.6 0 0 0 10.08 3.28ZM-4.14 12.74A13.4 13.4 0 0 1 -12.74 4.14L-10.08 3.28A10.6 10.6 0 0 0 -3.28 10.08ZM-12.74 -4.14A13.4 13.4 0 0 1 -4.14 -12.74L-3.28 -10.08A10.6 10.6 0 0 0 -10.08 -3.28ZM1.7 0A1.7 1.7 0 1 1 -1.7 0A1.7 1.7 0 1 1 1.7 0Z</StreamGeometry>
+    <StreamGeometry x:Key="IconEditor">M2 5H11M15 5H18M2 10H4M8 10H18M2 15H10M14 15H18M13 3A2 2 0 1 0 13 7A2 2 0 1 0 13 3M6 8A2 2 0 1 0 6 12A2 2 0 1 0 6 8M12 13A2 2 0 1 0 12 17A2 2 0 1 0 12 13</StreamGeometry>
+    <StreamGeometry x:Key="IconPresets">M3 3H8V8H3ZM12 3H17V8H12ZM3 12H8V17H3ZM12 12H17V17H12Z</StreamGeometry>
+    <StreamGeometry x:Key="IconSettings">M10 7A3 3 0 1 0 10 13A3 3 0 1 0 10 7M10 1.5V4M10 16V18.5M1.5 10H4M16 10H18.5M4 4L5.8 5.8M14.2 14.2L16 16M16 4L14.2 5.8M5.8 14.2L4 16</StreamGeometry>
+    <StreamGeometry x:Key="IconAbout">M10 2A8 8 0 1 0 10 18A8 8 0 1 0 10 2M10 9V14M10 6V6.2</StreamGeometry>
+    <StreamGeometry x:Key="IconMinimize">M1 6H11</StreamGeometry>
+    <StreamGeometry x:Key="IconMaximize">M1 1H11V11H1Z</StreamGeometry>
+    <StreamGeometry x:Key="IconRestore">M1 3.5H8.5V11H1ZM3.5 3.5V1H11V8.5H8.5</StreamGeometry>
+    <StreamGeometry x:Key="IconClose">M1 1L11 11M11 1L1 11</StreamGeometry>
+
+    <ControlTheme x:Key="NavButton" TargetType="RadioButton">
+      <Setter Property="Height" Value="44" />
+      <Setter Property="Padding" Value="14,0" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="GroupName" Value="nav" />
+      <!-- Avalonia varsayılan olarak kırpar; butonun altına taşan ışık kaybolurdu. -->
+      <Setter Property="ClipToBounds" Value="False" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="frame" CornerRadius="10" BorderThickness="1" BorderBrush="Transparent" Background="Transparent">
+            <Panel>
+              <Border Name="glow" CornerRadius="9" IsVisible="False" Background="{StaticResource GlowButton}" />
+              <ContentPresenter Content="{TemplateBinding Content}" Padding="{TemplateBinding Padding}"
+                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalContentAlignment="Center" />
+            </Panel>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^:pointerover /template/ Border#frame">
+        <Setter Property="Background" Value="#14FFFFFF" />
+      </Style>
+      <Style Selector="^:checked /template/ Border#frame">
+        <Setter Property="Background" Value="#214C2E" />
+        <Setter Property="BorderBrush" Value="#3B8F5A" />
+        <Setter Property="BoxShadow" Value="0 16 24 -12 #8C28D264" />
+      </Style>
+      <Style Selector="^:checked /template/ Border#glow">
+        <Setter Property="IsVisible" Value="True" />
+      </Style>
+      <Style Selector="^:focus-visible /template/ Border#frame">
+        <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
+      </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="Switch" TargetType="ToggleButton">
+      <Setter Property="Width" Value="40" />
+      <Setter Property="Height" Value="22" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="track" CornerRadius="11" Background="#46524B" BorderThickness="1" BorderBrush="Transparent">
+            <Ellipse Name="thumb" Width="16" Height="16" Margin="2" Fill="White" HorizontalAlignment="Left" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^:checked /template/ Border#track">
+        <Setter Property="Background" Value="#2FB763" />
+      </Style>
+      <Style Selector="^:checked /template/ Ellipse#thumb">
+        <Setter Property="HorizontalAlignment" Value="Right" />
+      </Style>
+      <Style Selector="^:focus-visible /template/ Border#track">
+        <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
+      </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="CaptionButton" TargetType="Button">
+      <Setter Property="Width" Value="40" />
+      <Setter Property="Height" Value="32" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="frame" CornerRadius="8" Background="{TemplateBinding Background}" BorderThickness="1" BorderBrush="Transparent">
+            <ContentPresenter Content="{TemplateBinding Content}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^:pointerover">
+        <Setter Property="Background" Value="#1FFFFFFF" />
+      </Style>
+      <Style Selector="^.close:pointerover">
+        <Setter Property="Background" Value="#C42B1C" />
+      </Style>
+      <Style Selector="^:focus-visible /template/ Border#frame">
+        <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
+      </Style>
+    </ControlTheme>
+  </Styles.Resources>
+
+  <Style Selector="Window">
+    <Setter Property="FontFamily" Value="Segoe UI" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Foreground" Value="{StaticResource Ink}" />
+  </Style>
+
+  <Style Selector="Path.nav">
+    <Setter Property="Width" Value="20" />
+    <Setter Property="Height" Value="20" />
+    <Setter Property="Stroke" Value="{StaticResource InkSoft}" />
+    <Setter Property="StrokeThickness" Value="1.6" />
+    <Setter Property="StrokeLineCap" Value="Round" />
+    <Setter Property="StrokeJoin" Value="Round" />
+  </Style>
+  <Style Selector="RadioButton:checked Path.nav">
+    <Setter Property="Stroke" Value="{StaticResource Accent}" />
+  </Style>
+  <Style Selector="Path.caption">
+    <Setter Property="Width" Value="12" />
+    <Setter Property="Height" Value="12" />
+    <Setter Property="Stroke" Value="{StaticResource InkSoft}" />
+    <Setter Property="StrokeThickness" Value="1.2" />
+  </Style>
+
+  <Style Selector="Border.card">
+    <Setter Property="Background" Value="{StaticResource CardFill}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Line}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="14" />
+  </Style>
+
+  <!-- Dar pencere: menü sadece ikon. -->
+  <Style Selector="Border#Side">
+    <Setter Property="Width" Value="220" />
+    <Setter Property="Padding" Value="14" />
+  </Style>
+  <Style Selector="Window.narrow Border#Side">
+    <Setter Property="Width" Value="64" />
+    <Setter Property="Padding" Value="10,14" />
+  </Style>
+  <Style Selector="Window.narrow :is(Control).label">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector="Window.narrow Border#Side RadioButton">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+  </Style>
+</Styles>

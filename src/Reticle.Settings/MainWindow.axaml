@@ -1,0 +1,103 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Reticle.Settings"
+        xmlns:vm="using:Reticle.Settings.ViewModels"
+        x:Class="Reticle.Settings.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Width="1120" Height="700" MinWidth="720" MinHeight="520"
+        WindowStartupLocation="CenterScreen"
+        Icon="avares://Reticle.Settings/Assets/reticle.ico"
+        Background="#161817"
+        ExtendClientAreaToDecorationsHint="True"
+        WindowDecorations="BorderOnly">
+  <Panel>
+    <Border Background="{StaticResource GlowTopLeft}" />
+    <Border Background="{StaticResource GlowTopRight}" />
+
+    <!-- Kaplanmış pencerenin kenarı ekranın dışına taşar; içerik taşmasın. -->
+    <DockPanel Margin="{Binding $parent[Window].OffScreenMargin}">
+      <Border Name="Side" DockPanel.Dock="Left" Background="#8C161817" BorderBrush="#2B3B31" BorderThickness="0,0,1,0">
+        <Grid RowDefinitions="Auto,Auto,*,Auto">
+          <StackPanel Orientation="Horizontal" Spacing="12" Margin="3,2,0,20"
+                      Background="Transparent" WindowDecorationProperties.ElementRole="TitleBar">
+            <Border Width="38" Height="38" CornerRadius="9" Background="#101412">
+              <Path Data="{StaticResource Logo}" Fill="{StaticResource Accent}" Width="28" Height="28" Stretch="Uniform" />
+            </Border>
+            <StackPanel Classes="label" VerticalAlignment="Center">
+              <TextBlock Name="AppName" FontSize="16" FontWeight="Bold" />
+              <TextBlock Text="made by dkderler" FontSize="12" Foreground="{StaticResource InkMuted}" />
+            </StackPanel>
+          </StackPanel>
+
+          <StackPanel Grid.Row="1" Spacing="6">
+            <RadioButton Theme="{StaticResource NavButton}" ToolTip.Tip="{l:Say Editor}" AutomationProperties.Name="{l:Say Editor}"
+                         IsChecked="{Binding Page, Converter={x:Static l:EnumMatch.Instance}, ConverterParameter={x:Static vm:Page.Editor}}">
+              <StackPanel Orientation="Horizontal" Spacing="12">
+                <Path Classes="nav" Data="{StaticResource IconEditor}" />
+                <TextBlock Classes="label" Text="{l:Say Editor}" FontSize="15" />
+              </StackPanel>
+            </RadioButton>
+            <RadioButton Theme="{StaticResource NavButton}" ToolTip.Tip="{l:Say Presets}" AutomationProperties.Name="{l:Say Presets}"
+                         IsChecked="{Binding Page, Converter={x:Static l:EnumMatch.Instance}, ConverterParameter={x:Static vm:Page.Presets}}">
+              <StackPanel Orientation="Horizontal" Spacing="12">
+                <Path Classes="nav" Data="{StaticResource IconPresets}" />
+                <TextBlock Classes="label" Text="{l:Say Presets}" FontSize="15" />
+              </StackPanel>
+            </RadioButton>
+          </StackPanel>
+
+          <StackPanel Grid.Row="3" Spacing="6">
+            <RadioButton Theme="{StaticResource NavButton}" ToolTip.Tip="{l:Say Settings}" AutomationProperties.Name="{l:Say Settings}"
+                         IsChecked="{Binding Page, Converter={x:Static l:EnumMatch.Instance}, ConverterParameter={x:Static vm:Page.Settings}}">
+              <StackPanel Orientation="Horizontal" Spacing="12">
+                <Path Classes="nav" Data="{StaticResource IconSettings}" />
+                <TextBlock Classes="label" Text="{l:Say Settings}" FontSize="15" />
+              </StackPanel>
+            </RadioButton>
+            <RadioButton Theme="{StaticResource NavButton}" ToolTip.Tip="{l:Say About}" AutomationProperties.Name="{l:Say About}"
+                         IsChecked="{Binding Page, Converter={x:Static l:EnumMatch.Instance}, ConverterParameter={x:Static vm:Page.About}}">
+              <StackPanel Orientation="Horizontal" Spacing="12">
+                <Path Classes="nav" Data="{StaticResource IconAbout}" />
+                <TextBlock Classes="label" Text="{l:Say About}" FontSize="15" />
+              </StackPanel>
+            </RadioButton>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <DockPanel>
+        <!-- Kenar boşluğu dolguda: üst çubuğun her yerinden sürüklenebilsin. -->
+        <Border DockPanel.Dock="Top" Padding="20,14,20,14" Background="Transparent"
+                WindowDecorationProperties.ElementRole="TitleBar">
+          <Grid ColumnDefinitions="*,Auto,Auto,Auto" MinHeight="36">
+            <TextBlock Text="{Binding PageTitle}" FontSize="22" FontWeight="Bold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            <TextBlock Grid.Column="1" Text="{l:Say Crosshair}" FontSize="13" Foreground="{StaticResource InkMuted}"
+                       VerticalAlignment="Center" Margin="10,0" />
+            <ToggleButton Grid.Column="2" Theme="{StaticResource Switch}" IsChecked="{Binding CrosshairVisible}"
+                          AutomationProperties.Name="{l:Say Crosshair}" WindowDecorationProperties.ElementRole="User" />
+            <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="2" Margin="18,0,0,0">
+              <Button Name="MinimizeButton" Theme="{StaticResource CaptionButton}" AutomationProperties.Name="{l:Say Minimize}"
+                      WindowDecorationProperties.ElementRole="MinimizeButton">
+                <Path Classes="caption" Data="{StaticResource IconMinimize}" />
+              </Button>
+              <Button Name="MaximizeButton" Theme="{StaticResource CaptionButton}"
+                      WindowDecorationProperties.ElementRole="MaximizeButton">
+                <Path Name="MaximizeIcon" Classes="caption" Data="{StaticResource IconMaximize}" />
+              </Button>
+              <Button Name="CloseButton" Classes="close" Theme="{StaticResource CaptionButton}" AutomationProperties.Name="{l:Say Close}"
+                      WindowDecorationProperties.ElementRole="CloseButton">
+                <Path Classes="caption" Data="{StaticResource IconClose}" />
+              </Button>
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <TextBlock DockPanel.Dock="Top" IsVisible="{Binding SaveFailed}" Text="{l:Say SaveFailed}" Margin="20,0,20,14"
+                   Foreground="{StaticResource Warning}" TextWrapping="Wrap" />
+
+        <!-- Görev 8-10: sayfalar buraya gelecek. -->
+        <Border Classes="card" Margin="20,0,20,20" />
+      </DockPanel>
+    </DockPanel>
+  </Panel>
+</Window>

@@ -1,0 +1,138 @@
+using Avalonia.Threading;
+using Reticle.Core;
+using Reticle.Core.Localization;
+
+namespace Reticle.Settings.ViewModels;
+
+public enum Page { Editor, Presets, Settings, About }
+
+/// <summary>Ayarların tek sahibi: her değişiklik buradan overlay'e ve diske gider.</summary>
+public sealed class MainViewModel : ViewModelBase
+{
+    private readonly ConfigStore _store;
+    private readonly IOverlay _overlay;
+    private readonly string _windowsLanguage;
+    private readonly DispatcherTimer _saveTimer;
+    private bool? _overlayVisible;
+
+    public MainViewModel(ConfigStore store, AppConfig config, IOverlay overlay, string windowsLanguage)
+    {
+        _store = store;
+        _overlay = overlay;
+        _windowsLanguage = windowsLanguage;
+        Config = config;
+        Localizer.Language = Language;
+        _saveTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(800) };
+        _saveTimer.Tick += (_, _) => SaveNow();
+    }
+
+    public AppConfig Config { get; private set; }
+
+    public string Language => Config.Language ?? _windowsLanguage;
+
+    public Page Page
+    {
+        get;
+        set
+        {
+            if (Set(ref field, value))
+                Raise(nameof(PageTitle));
+        }
+    }
+
+    public string PageTitle => Localizer.Say(Page switch
+    {
+        Page.Editor => Text.Editor,
+        Page.Presets => Text.Presets,
+        Page.Settings => Text.Settings,
+        _ => Text.About,
+    });
+
+    public bool SaveFailed { get; private set => Set(ref field, value); }
+
+    /// <summary>Üst çubuktaki anahtar. Overlay kapalıyken açılırsa overlay'i başlatır.</summary>
+    public bool CrosshairVisible
+    {
+        get => _overlayVisible == true;
+        set
+        {
+            if (value == CrosshairVisible)
+                return;
+            // Kısayol az önce değiştirmiş olabilir; bildiğimize değil overlay'e bakılır.
+            var visible = _overlay.IsVisible();
+            if (visible is null)
+                _overlay.Start(); // Açılınca RefreshVisibility fark eder.
+            SetOverlayVisible(visible is null || visible == value ? visible : _overlay.ToggleVisibility());
+            Raise();
+        }
+    }
+
+    /// <summary>Pencere açılırken bir kez çağrılır.</summary>
+    public void Connect()
+    {
+        // İlk açılışta eski sürümden aktarılanlar da kaydedilsin; overlay aynı dosyayı okuyacak.
+        if (!_store.Exists)
+            SaveNow();
+        RefreshVisibility();
+        if (_overlayVisible is null)
+            _overlay.Start();
+    }
+
+    /// <summary>Kısayol veya tray değişikliklerini ve overlay'in açılıp kapanmasını yakalar.</summary>
+    public void RefreshVisibility()
+    {
+        var wasRunning = _overlayVisible is not null;
+        SetOverlayVisible(_overlay.IsVisible());
+        if (!wasRunning && _overlayVisible is not null)
+            _overlay.Send(Config);
+    }
+
+    /// <summary>Değişikliği hemen uygular, diske gecikmeyle yazar.</summary>
+    public SendResult Update(AppConfig next)
+    {
+        var result = _overlay.Send(next);
+        if (result == SendResult.HotkeyTaken)
+            next = next with { Hotkey = Config.Hotkey };
+        Config = next;
+        Raise(nameof(Config));
+        if (Localizer.Language != Language)
+        {
+            Localizer.Language = Language;
+            Raise(nameof(Language));
+            Raise(nameof(PageTitle));
+        }
+        _saveTimer.Stop();
+        _saveTimer.Start();
+        return result;
+    }
+
+    /// <summary>Bekleyen kayıt varsa yazar; pencere kapanırken çağrılır.</summary>
+    public void Flush()
+    {
+        if (_saveTimer.IsEnabled)
+            SaveNow();
+    }
+
+    public void SaveNow()
+    {
+        _saveTimer.Stop();
+        try
+        {
+            _store.Save(Config);
+            SaveFailed = false;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            SaveFailed = true;
+            _saveTimer.Start(); // Geçici bir kilit olabilir, tekrar dene.
+        }
+    }
+
+    private void SetOverlayVisible(bool? visible)
+    {
+        if (_overlayVisible == visible)
+            return;
+        _overlayVisible = visible;
+        Raise(nameof(CrosshairVisible));
+    }
+}

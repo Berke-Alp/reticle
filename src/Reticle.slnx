@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="Reticle.Core.Tests/Reticle.Core.Tests.csproj" />
+  <Project Path="Reticle.Core/Reticle.Core.csproj" />
+  <Project Path="Reticle.Overlay/Reticle.Overlay.csproj" />
+  <Project Path="Reticle.Settings.Tests/Reticle.Settings.Tests.csproj" />
+  <Project Path="Reticle.Settings/Reticle.Settings.csproj" />
+</Solution>
