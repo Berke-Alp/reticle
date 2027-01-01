@@ -8,6 +8,9 @@ namespace Reticle.Core;
 public sealed record Preset(string Name, CrosshairDesign Design,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] CustomImage? Image = null)
 {
+    /// <summary>JSON, null olamaz denen alanlara da null yazabilir.</summary>
+    internal static bool IsUsable(Preset? preset) => preset is { Design: not null } && !string.IsNullOrWhiteSpace(preset.Name);
+
     internal Preset Repaired() => Design.ImagePath is { } path
         ? new Preset(Name, CrosshairDesign.Default, FromFirstRelease(path, Design))
         : Image?.Clamped() is { } image ? new Preset(Name, CrosshairDesign.Default, image)
@@ -72,9 +75,8 @@ public sealed record AppConfig(int ActivePreset = -1, bool UseImage = false)
     /// <summary>Elle düzenlenmiş veya eski dosyalardan gelebilecek geçersiz değerleri düzeltir.</summary>
     private AppConfig Repaired()
     {
-        // JSON, null olamaz denen alanlara da null yazabilir.
         Preset[] presets = [.. (Presets ?? [])
-            .Where(p => p is { Design: not null } && !string.IsNullOrWhiteSpace(p.Name))
+            .Where(Preset.IsUsable)
             .Select(p => p.Repaired())];
         var current = Current ?? CrosshairDesign.Default;
         var image = current.ImagePath is { } path ? Preset.FromFirstRelease(path, current) : Image?.Clamped();
@@ -93,4 +95,5 @@ public sealed record AppConfig(int ActivePreset = -1, bool UseImage = false)
 
 [JsonSourceGenerationOptions(WriteIndented = true, UseStringEnumConverter = true)]
 [JsonSerializable(typeof(AppConfig))]
+[JsonSerializable(typeof(Preset[]))]
 public sealed partial class ConfigJson : JsonSerializerContext;

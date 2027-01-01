@@ -58,11 +58,7 @@ public abstract class CrosshairPage : ViewModelBase
     public void SaveAsNew()
     {
         var presets = Main.Config.Presets;
-        var number = presets.Count + 1;
-        string name;
-        do
-            name = string.Format(Localizer.Say(Text.NewPresetName), number++);
-        while (presets.Any(p => p.Name == name));
+        var name = FreeName(presets, number => string.Format(Localizer.Say(Text.NewPresetName), number), presets.Count + 1);
         if (Capture(name) is { } preset)
             Main.Update((Main.Config with { Presets = [.. presets, preset] }).Apply(presets.Count));
     }
@@ -72,6 +68,14 @@ public abstract class CrosshairPage : ViewModelBase
         var index = Main.Config.ActivePreset;
         if (Active is { } active && Capture(active.Name) is { } now)
             Main.Update((Main.Config with { Presets = [.. Main.Config.Presets.Select((p, i) => i == index ? now : p)] }).Apply(index));
+    }
+
+    /// <summary>Numarayı, preset'lerin hiçbirinde olmayan bir ad çıkana kadar artırır.</summary>
+    internal static string FreeName(IReadOnlyCollection<Preset> taken, Func<int, string> name, int number)
+    {
+        while (taken.Any(p => p.Name == name(number)))
+            number++;
+        return name(number);
     }
 
     protected static string Percent(int value) => Localizer.Language == "tr" ? $"%{value}" : $"{value}%";

@@ -57,8 +57,26 @@ public sealed class ConfigStore(string folder)
         if (new FileInfo(source) is not { Exists: true, Length: <= maxBytes })
             return null;
         var content = File.ReadAllBytes(source);
-        if (!PngInfo.IsUsable(content))
+        return PngInfo.IsUsable(content) ? KeepImage(content) : null;
+    }
+
+    /// <summary>Preset'leri görselleriyle birlikte tek dosyaya yazar.</summary>
+    /// <exception cref="MissingImageException">Bir preset'in görseli okunamadı; dosya yazılmadı.</exception>
+    public static void Export(IEnumerable<Preset> presets, string file) => File.WriteAllBytes(file, PresetFile.Write(presets));
+
+    /// <summary>Paylaşılan dosyadaki preset'leri verir; görselleri ayar klasörüne kopyalar.</summary>
+    /// <returns>Dosya bozuksa veya Reticle'ın değilse null.</returns>
+    public IReadOnlyList<Preset>? ReadShared(string file)
+    {
+        using var stream = File.OpenRead(file);
+        if (PresetFile.Read(stream) is not var (presets, images))
             return null;
+        string[] copies = [.. images.Select(KeepImage)];
+        return [.. presets.Select(p => p.Image is null ? p : p with { Image = p.Image with { Path = copies[PresetFile.ImageIndex(p.Image)] } })];
+    }
+
+    private string KeepImage(byte[] content)
+    {
         Directory.CreateDirectory(folder);
         var copy = Path.Combine(folder, Convert.ToHexString(SHA256.HashData(content), 0, 8) + ".png");
         File.WriteAllBytes(copy, content);

@@ -8,10 +8,12 @@ public sealed class PresetCard(MainViewModel main, int index, Preset preset, boo
 {
     private Preset _preset = preset;
 
+    public Preset Preset => _preset;
     public string Name => _preset.Name;
     public CrosshairDesign Design => _preset.Design;
     public CustomImage? Image => _preset.Image;
     public string ApplyLabel => $"{Localizer.Say(Text.Apply)}: {Name}";
+    public string ShareLabel => $"{Localizer.Say(Text.Share)}: {Name}";
 
     public bool IsActive { get; private set => Set(ref field, value); } = isActive;
 
@@ -65,12 +67,16 @@ public sealed class PresetCard(MainViewModel main, int index, Preset preset, boo
             Raise(nameof(Name));
             Raise(nameof(Design));
             Raise(nameof(Image));
-            Raise(nameof(ApplyLabel));
+            RefreshTexts();
         }
         IsActive = isActive;
     }
 
-    internal void RefreshTexts() => Raise(nameof(ApplyLabel));
+    internal void RefreshTexts()
+    {
+        Raise(nameof(ApplyLabel));
+        Raise(nameof(ShareLabel));
+    }
 
     private Preset[] Replaced(Preset next) => [.. main.Config.Presets.Select((p, i) => i == index ? next : p)];
 }

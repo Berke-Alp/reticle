@@ -35,6 +35,7 @@
     <StreamGeometry x:Key="IconClose">M1 1L11 11M11 1L1 11</StreamGeometry>
     <StreamGeometry x:Key="IconRename">M3 13L4 10L11 3L13 5L6 12Z</StreamGeometry>
     <StreamGeometry x:Key="IconReplace">M13 8A5 5 0 1 1 11.3 4.2M11.5 1.5V4.5H8.5</StreamGeometry>
+    <StreamGeometry x:Key="IconShare">M8 10V2M5 5L8 2L11 5M4.5 7.5H3V14H13V7.5H11.5</StreamGeometry>
     <StreamGeometry x:Key="IconDelete">M4 4L12 12M12 4L4 12</StreamGeometry>
     <StreamGeometry x:Key="ShapeSquare">M-9 -9L9 -9L9 9L-9 9Z</StreamGeometry>
     <StreamGeometry x:Key="ShapeCircle">M9 0A9 9 0 1 1 -9 0A9 9 0 1 1 9 0Z</StreamGeometry>
@@ -325,6 +326,19 @@
   <Style Selector="Button.tool">
     <Setter Property="Width" Value="32" />
     <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <!-- Önizlemenin üstünde durduğu için zemini var. -->
+  <Style Selector="Button.share">
+    <Setter Property="Background" Value="#222925" />
+  </Style>
+  <Style Selector="Button.share:pointerover">
+    <Setter Property="Background" Value="#3A4740" />
+  </Style>
+  <Style Selector="TextBlock.note">
+    <Setter Property="Foreground" Value="{StaticResource InkMuted}" />
+  </Style>
+  <Style Selector="TextBlock.note.warning">
+    <Setter Property="Foreground" Value="{StaticResource Warning}" />
   </Style>
   <Style Selector="Path.tool">
     <Setter Property="Width" Value="16" />

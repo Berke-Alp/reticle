@@ -10,7 +10,8 @@ internal sealed unsafe partial class OverlayClient : IOverlay
 
     public SendResult Send(AppConfig config)
     {
-        var bytes = config.ToUtf8();
+        // Overlay preset'leri kullanmaz; yüzlercesi içe aktarılsa da mesaj küçük kalsın.
+        var bytes = (config with { Presets = [], ActivePreset = -1 }).ToUtf8();
         fixed (byte* start = bytes)
         {
             var data = new CopyDataStruct { Data = OverlayProtocol.ConfigData, Length = bytes.Length, Bytes = start };

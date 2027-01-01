@@ -26,7 +26,7 @@ public sealed class MainViewModel : ViewModelBase
         _saveTimer.Tick += (_, _) => SaveNow();
         Editor = new EditorViewModel(this);
         Image = new ImageViewModel(this, store);
-        Presets = new PresetsViewModel(this);
+        Presets = new PresetsViewModel(this, store);
         Settings = new SettingsViewModel(this, autoStart, updater);
     }
 
