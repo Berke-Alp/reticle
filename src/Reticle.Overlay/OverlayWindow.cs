@@ -5,41 +5,39 @@ using static Reticle.Overlay.Native;
 
 namespace Reticle.Overlay;
 
-/// <summary>Ana ekranın ortasında duran, tıklamayı geçiren, hep üstteki nişangâh penceresi.</summary>
+/// <summary>
+/// Hiç görünmeyen ana pencere: ayar penceresinden, kısayoldan ve tray'den gelenleri karşılar,
+/// seçili ekrandaki nişangâhı (<see cref="CrosshairWindow"/>) yönetir.
+/// </summary>
 internal sealed unsafe class OverlayWindow
 {
-    // Layered, transparent (tıklama geçer), topmost, tool window (Alt+Tab'da yok), no activate.
-    private const uint ExStyle = 0x080800A8, Popup = 0x80000000;
-    private const nint TopmostTimer = 1;
+    private const nint TopmostTimer = 1, ScreensTimer = 2;
 
     private static OverlayWindow? s_instance;
-
-    private delegate void Painter(uint* pixels);
-
-    /// <summary>Penceredeki görsel ve dosyasının boyutu.</summary>
-    private readonly record struct DrawnImage(CustomImage Image, int FileWidth, int FileHeight);
 
     private readonly nint _window;
     private readonly uint _taskbarCreated = RegisterWindowMessageW("TaskbarCreated");
     private readonly TrayIcon _tray;
     private readonly HotkeyBinding _hotkey;
     private readonly string _windowsLanguage;
+    private readonly CrosshairWindow _crosshair = new();
     private AppConfig _config;
+    private IReadOnlyList<ScreenInfo> _connected = Screens.List();
     private bool _visible;
-    private DrawnImage? _drawn;
 
     public OverlayWindow(AppConfig config, string windowsLanguage)
     {
         _config = config;
         _windowsLanguage = windowsLanguage;
 
+        const uint toolWindow = 0x80, popup = 0x80000000;
         var instance = GetModuleHandleW(null);
         fixed (char* name = OverlayProtocol.WindowClass)
         {
             var windowClass = new WNDCLASSW { WndProc = &WndProc, Instance = instance, ClassName = name };
             RegisterClassW(&windowClass);
         }
-        _window = CreateWindowExW(ExStyle, OverlayProtocol.WindowClass, AppInfo.Name, Popup, 0, 0, 1, 1, 0, 0, instance, 0);
+        _window = CreateWindowExW(toolWindow, OverlayProtocol.WindowClass, AppInfo.Name, popup, 0, 0, 0, 0, 0, 0, instance, 0);
         if (_window == 0)
             throw new InvalidOperationException($"Overlay penceresi açılamadı ({Marshal.GetLastSystemError()}).");
 
@@ -77,12 +75,17 @@ internal sealed unsafe class OverlayWindow
                 return _visible ? 1 : 0;
             case OverlayProtocol.QueryVisibility:
                 return _visible ? 1 : 0;
+            case WM_TIMER when wParam == ScreensTimer:
+                KillTimer(_window, ScreensTimer);
+                ReadScreens();
+                return 0;
             case WM_TIMER:
-                BringToTop();
+                _crosshair.BringToTop();
                 return 0;
             case WM_DISPLAYCHANGE:
-                _drawn = null;
-                Draw();
+                ReadScreens();
+                // Yeni takılan monitörün kimliği bazen biraz sonra hazır oluyor.
+                SetTimer(_window, ScreensTimer, 1500, 0);
                 return 0;
             case TrayIcon.CallbackMessage when lParam == (nint)WM_LBUTTONDBLCLK:
                 OpenSettings();
@@ -108,7 +111,8 @@ internal sealed unsafe class OverlayWindow
             || AppConfig.FromUtf8(new ReadOnlySpan<byte>(data->Bytes, data->Length)) is not { } next)
             return 0;
 
-        var redraw = next.ShownImage != _config.ShownImage || next.ShownImage is null && next.Current != _config.Current;
+        var redraw = next.ShownImage != _config.ShownImage || next.ShownImage is null && next.Current != _config.Current
+            || next.Screen != _config.Screen;
         _config = next;
         if (redraw)
             Draw();
@@ -124,12 +128,11 @@ internal sealed unsafe class OverlayWindow
 
     private void SetVisible(bool visible)
     {
-        const int hide = 0, showWithoutActivating = 4;
         _visible = visible;
-        ShowWindow(_window, visible ? showWithoutActivating : hide);
+        _crosshair.SetVisible(visible);
         if (visible)
         {
-            BringToTop();
+            _crosshair.BringToTop();
             SetTimer(_window, TopmostTimer, 2000, 0);
         }
         else
@@ -138,89 +141,17 @@ internal sealed unsafe class OverlayWindow
         }
     }
 
-    /// <summary>Kendini sonradan üste alan oyun pencereleri nişangâhı örtmesin diye tekrarlanır.</summary>
-    private void BringToTop()
+    private void ReadScreens()
     {
-        const nint topmost = -1;
-        const uint noSizeNoMoveNoActivate = 0x13;
-        SetWindowPos(_window, topmost, 0, 0, 0, 0, noSizeNoMoveNoActivate);
+        _connected = Screens.List();
+        _crosshair.Forget();
+        Draw();
     }
 
     private void Draw()
     {
-        const uint primaryMonitor = 1;
-        var monitor = new MONITORINFO { Size = sizeof(MONITORINFO) };
-        GetMonitorInfoW(MonitorFromPoint(default, primaryMonitor), &monitor);
-        var screen = monitor.Monitor;
-
-        if (_config.ShownImage is { } image && (TryMove(image, screen) || TryDrawImage(image, screen)))
-            return;
-        _drawn = null;
-        var design = CrosshairRenderer.Render(_config.Current);
-        var size = design.Size;
-        var place = new Placement((screen.Right - screen.Left - size) / 2, (screen.Bottom - screen.Top - size) / 2, size, size);
-        Present(screen, place, 255, pixels => design.Pixels.CopyTo(new Span<uint>(pixels, size * size)));
-    }
-
-    /// <summary>Yalnızca yeri değiştiyse dosyayı yeniden okumadan pencereyi kaydırır; fareyle sürüklerken böyle olur.</summary>
-    private bool TryMove(CustomImage image, RECT screen)
-    {
-        if (_drawn is not { } drawn || image != drawn.Image with { X = image.X, Y = image.Y })
-            return false;
-        var (place, visible) = Place(image, drawn.FileWidth, drawn.FileHeight, screen);
-        var (before, visibleBefore) = Place(drawn.Image, drawn.FileWidth, drawn.FileHeight, screen);
-        if (place != visible || before != visibleBefore)
-            return false; // Kenardan taşan parça pencerede yok, yeniden çizilmeli.
-        const uint noSizeNoOrderNoActivate = 0x15;
-        SetWindowPos(_window, 0, screen.Left + place.Left, screen.Top + place.Top, 0, 0, noSizeNoOrderNoActivate);
-        _drawn = drawn with { Image = image };
-        return true;
-    }
-
-    /// <returns>Dosya açılamadıysa false; o zaman çizim gösterilir.</returns>
-    private bool TryDrawImage(CustomImage image, RECT screen)
-    {
-        using var file = PngFile.TryOpen(image.Path);
-        if (file is null)
-            return false;
-        var (place, visible) = Place(image, file.Width, file.Height, screen);
-        Present(screen, visible, (byte)(image.Opacity * 255 / 100), pixels => file.Draw(pixels, place, visible));
-        _drawn = new DrawnImage(image, file.Width, file.Height);
-        return true;
-    }
-
-    /// <summary>Ekrandan taşan parça çizilmez: hem yandaki monitöre geçmesin hem de RAM harcamasın.</summary>
-    private static (Placement Place, Placement Visible) Place(CustomImage image, int width, int height, RECT screen)
-    {
-        int screenWidth = screen.Right - screen.Left, screenHeight = screen.Bottom - screen.Top;
-        var place = image.Place(width, height, screenWidth, screenHeight);
-        return (place, place.Within(screenWidth, screenHeight));
-    }
-
-    /// <param name="place">Pencerenin monitördeki yeri.</param>
-    /// <param name="paint">Sıfırlanmış, <paramref name="place"/> boyutunda premultiplied pikselleri doldurur.</param>
-    private void Present(RECT monitor, Placement place, byte alpha, Painter paint)
-    {
-        const uint useAlpha = 2;
-        var info = new BITMAPINFO { Size = 40, Width = place.Width, Height = -place.Height, Planes = 1, BitCount = 32 };
-        uint* bits;
-        var screen = GetDC(0);
-        var source = CreateCompatibleDC(screen);
-        var bitmap = CreateDIBSection(screen, &info, 0, &bits, 0, 0);
-        if (bitmap != 0)
-        {
-            paint(bits);
-            var previous = SelectObject(source, bitmap);
-            var position = new POINT { X = monitor.Left + place.Left, Y = monitor.Top + place.Top };
-            var size = new POINT { X = place.Width, Y = place.Height };
-            var origin = default(POINT);
-            var blend = new BLENDFUNCTION { SourceAlpha = alpha, Format = 1 };
-            UpdateLayeredWindow(_window, screen, &position, &size, source, &origin, 0, &blend, useAlpha);
-            SelectObject(source, previous);
-            DeleteObject(bitmap);
-        }
-        DeleteDC(source);
-        ReleaseDC(0, screen);
+        if (Screens.Shown(_connected, _config.Screen) is { } screen)
+            _crosshair.Draw(_config, screen);
     }
 
     private void ShowMenu()

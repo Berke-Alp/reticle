@@ -237,6 +237,39 @@
       </Style>
     </ControlTheme>
 
+    <!-- Ekran haritasındaki monitör: seçiliyken parlak çerçeveli ve köşesinde nişangâh işaretli. -->
+    <ControlTheme x:Key="ScreenTile" TargetType="RadioButton">
+      <Setter Property="FocusAdorner" Value="{x:Null}" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Margin" Value="2" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="frame" CornerRadius="8" Background="#222925" BorderThickness="1" BorderBrush="#3A4740">
+            <Panel>
+              <ContentPresenter Content="{TemplateBinding Content}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Center" />
+              <Path Name="mark" IsVisible="False" Data="{StaticResource Logo}" Fill="{StaticResource Accent}" Width="12" Height="12"
+                    Stretch="Uniform" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="4" />
+            </Panel>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^:pointerover /template/ Border#frame">
+        <Setter Property="Background" Value="#2C352F" />
+      </Style>
+      <Style Selector="^:checked /template/ Border#frame">
+        <Setter Property="Background" Value="#1D3A28" />
+        <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
+      </Style>
+      <Style Selector="^:checked /template/ Path#mark">
+        <Setter Property="IsVisible" Value="True" />
+      </Style>
+      <Style Selector="^:focus-visible /template/ Border#frame">
+        <Setter Property="BorderBrush" Value="White" />
+      </Style>
+    </ControlTheme>
+
     <ControlTheme x:Key="HotkeyButton" TargetType="Button">
       <Setter Property="FocusAdorner" Value="{x:Null}" />
       <Setter Property="MinWidth" Value="170" />

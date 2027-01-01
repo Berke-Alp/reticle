@@ -15,6 +15,7 @@ public sealed class SettingsViewModel : ViewModelBase
     {
         _main = main;
         _autoStart = autoStart;
+        Screens = new ScreensViewModel(main);
         Updates = new UpdateViewModel(main, updater);
         main.PropertyChanged += (_, e) =>
         {
@@ -24,6 +25,8 @@ public sealed class SettingsViewModel : ViewModelBase
                 RaiseShortcut();
         };
     }
+
+    public ScreensViewModel Screens { get; }
 
     public UpdateViewModel Updates { get; }
 

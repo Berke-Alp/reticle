@@ -40,6 +40,17 @@ public sealed class MainViewModel : ViewModelBase
 
     public AppConfig Config { get; private set; }
 
+    /// <summary>Takılı monitörler; pencere açılınca ve düzen değişince yenilenir.</summary>
+    public IReadOnlyList<ScreenInfo> ConnectedScreens
+    {
+        get;
+        set
+        {
+            field = value;
+            Raise();
+        }
+    } = [];
+
     public string Language => Config.Language ?? _windowsLanguage;
 
     public Page Page

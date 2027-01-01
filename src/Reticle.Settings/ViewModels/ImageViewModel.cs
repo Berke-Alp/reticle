@@ -9,10 +9,16 @@ namespace Reticle.Settings.ViewModels;
 public sealed class ImageViewModel : CrosshairPage
 {
     private readonly ConfigStore _store;
+    private PixelSize _typedFor;
 
     public ImageViewModel(MainViewModel main, ConfigStore store) : base(main)
     {
         _store = store;
+        main.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(MainViewModel.ConnectedScreens))
+                Refresh();
+        };
         XText = Show(X);
         YText = Show(Y);
         Sliders =
@@ -52,21 +58,15 @@ public sealed class ImageViewModel : CrosshairPage
 
     public override double PreviewOpacity => UseImage && Main.CrosshairVisible ? 1 : 0.35;
 
-    /// <summary>Görselin gösterileceği ekranın piksel boyutu; sayfa açılınca Windows'tan gelir.</summary>
-    public PixelSize Screen
-    {
-        get;
-        set
-        {
-            if (Set(ref field, value))
-                Raise(nameof(ScreenText));
-        }
-    } = new(1920, 1080);
+    /// <summary>Nişangâhın göründüğü ekranın piksel boyutu.</summary>
+    public PixelSize Screen => Screens.Shown(Main.ConnectedScreens, Main.Config.Screen) is { } screen
+        ? new PixelSize(screen.Width, screen.Height) : new PixelSize(1920, 1080);
 
     public string ScreenText => $"{Screen.Width} × {Screen.Height}";
 
-    public int X => Image?.X ?? 0;
-    public int Y => Image?.Y ?? 0;
+    /// <summary>Daha büyük bir ekranda konduysa bu ekranın kenarında görünür; asıl yeri oynatılana kadar saklanır.</summary>
+    public int X => LimitX(Image?.X ?? 0);
+    public int Y => LimitY(Image?.Y ?? 0);
 
     /// <summary>Kutudaki metin; yalnızca tam bir sayı olduğunda uygulanır.</summary>
     public string XText
@@ -74,7 +74,7 @@ public sealed class ImageViewModel : CrosshairPage
         get;
         set
         {
-            if (Set(ref field, value ?? "") && TryRead(field, out var x))
+            if (Set(ref field, value ?? "") && TryRead(field, out var x) && LimitX(x) != X)
                 MoveTo(x, Y);
         }
     }
@@ -84,7 +84,7 @@ public sealed class ImageViewModel : CrosshairPage
         get;
         set
         {
-            if (Set(ref field, value ?? "") && TryRead(field, out var y))
+            if (Set(ref field, value ?? "") && TryRead(field, out var y) && LimitY(y) != Y)
                 MoveTo(X, y);
         }
     }
@@ -135,10 +135,12 @@ public sealed class ImageViewModel : CrosshairPage
     protected override void Refresh()
     {
         ImageRejected = false;
-        // Kullanıcı yazarken, yazdığı değer uygulanmışsa kutuya dokunma.
-        if (!TryRead(XText, out var x) || LimitX(x) != X)
+        // Kullanıcı yazarken, yazdığı değer uygulanmışsa kutuya dokunma. Ekran değiştiyse sınırlar da değişmiştir.
+        var screenChanged = _typedFor != Screen;
+        _typedFor = Screen;
+        if (screenChanged || !TryRead(XText, out var x) || LimitX(x) != X)
             XText = Show(X);
-        if (!TryRead(YText, out var y) || LimitY(y) != Y)
+        if (screenChanged || !TryRead(YText, out var y) || LimitY(y) != Y)
             YText = Show(Y);
         foreach (var slider in Sliders)
             slider.Refresh();

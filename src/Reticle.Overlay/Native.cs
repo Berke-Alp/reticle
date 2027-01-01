@@ -45,12 +45,6 @@ internal static unsafe partial class Native
     public struct POINT { public int X, Y; }
 
     [StructLayout(LayoutKind.Sequential)]
-    public struct RECT { public int Left, Top, Right, Bottom; }
-
-    [StructLayout(LayoutKind.Sequential)]
-    public struct MONITORINFO { public int Size; public RECT Monitor, Work; public uint Flags; }
-
-    [StructLayout(LayoutKind.Sequential)]
     public struct COPYDATASTRUCT { public nint Data; public int Length; public byte* Bytes; }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -105,8 +99,6 @@ internal static unsafe partial class Native
     [LibraryImport("user32")] public static partial int KillTimer(nint window, nint id);
     [LibraryImport("user32")] public static partial int RegisterHotKey(nint window, int id, uint modifiers, uint key);
     [LibraryImport("user32")] public static partial int UnregisterHotKey(nint window, int id);
-    [LibraryImport("user32")] public static partial nint MonitorFromPoint(POINT point, uint flags);
-    [LibraryImport("user32")] public static partial int GetMonitorInfoW(nint monitor, MONITORINFO* info);
     [LibraryImport("user32")] public static partial int GetSystemMetrics(int index);
     [LibraryImport("user32")] public static partial int GetCursorPos(POINT* point);
     [LibraryImport("user32")] public static partial nint LoadImageW(nint instance, nint name, uint type, int width, int height, uint flags);

@@ -41,6 +41,9 @@ public sealed record AppConfig(int ActivePreset = -1, bool UseImage = false)
 
     public IReadOnlyList<Preset> Presets { get; init; } = [];
 
+    /// <summary>Nişangâhın görüneceği ekranın <see cref="ScreenInfo.Id"/> değeri; null ise ana ekran.</summary>
+    public string? Screen { get; init; }
+
     /// <summary>Null ise Windows'un dili kullanılır.</summary>
     public string? Language { get; init; }
     public Hotkey Hotkey { get; init; } = Hotkey.Default;

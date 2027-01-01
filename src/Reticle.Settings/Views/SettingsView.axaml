@@ -38,6 +38,43 @@
           </Grid>
         </Border>
 
+        <Border Classes="row" IsVisible="{Binding Screens.IsAvailable}">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20">
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Classes="rowTitle" Text="{l:Say Screen}" />
+              <TextBlock Classes="rowNote" Text="{l:Say ScreenNote}" />
+            </StackPanel>
+            <Border Grid.Column="1" Padding="12" CornerRadius="12" Background="#121614" BorderBrush="{StaticResource Line}" BorderThickness="1">
+              <ItemsControl ItemsSource="{Binding Screens.Tiles}" Width="{Binding Screens.MapWidth}" Height="{Binding Screens.MapHeight}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <Canvas />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.Styles>
+                  <Style Selector="ItemsControl > ContentPresenter" x:DataType="vm:ScreenTile">
+                    <Setter Property="Canvas.Left" Value="{Binding Left}" />
+                    <Setter Property="Canvas.Top" Value="{Binding Top}" />
+                    <Setter Property="Width" Value="{Binding Width}" />
+                    <Setter Property="Height" Value="{Binding Height}" />
+                  </Style>
+                </ItemsControl.Styles>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:ScreenTile">
+                    <RadioButton Theme="{StaticResource ScreenTile}" GroupName="screen" IsChecked="{Binding IsSelected}"
+                                 AutomationProperties.Name="{Binding Label}">
+                      <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" TextAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding SizeText}" FontSize="12" Foreground="{StaticResource InkMuted}" TextAlignment="Center" TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                    </RadioButton>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Border>
+          </Grid>
+        </Border>
+
         <Border Classes="row">
           <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
             <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">

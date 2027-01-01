@@ -1,4 +1,3 @@
-using Avalonia;
 using Reticle.Core;
 using Reticle.Settings.ViewModels;
 using Xunit;
@@ -70,7 +69,7 @@ public sealed class ImageViewModelTests : IDisposable
     public void Moving_stops_at_the_screen_edges()
     {
         Pick();
-        _page.Screen = new PixelSize(2560, 1440);
+        _main.ConnectedScreens = [new("x", 1, 0, 0, 2560, 1440, IsMain: true)];
         _page.Nudge(1, 0);
         _page.Nudge(0, -10);
         Assert.Equal((1, -10), (Sent!.X, Sent.Y));

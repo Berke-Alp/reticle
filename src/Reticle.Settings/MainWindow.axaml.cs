@@ -35,11 +35,14 @@ public partial class MainWindow : Window
         Opened += (_, _) =>
         {
             viewModel.Connect();
+            ReadScreens(null, EventArgs.Empty);
+            base.Screens.Changed += ReadScreens;
             poll.Start();
         };
         Closed += (_, _) =>
         {
             poll.Stop();
+            base.Screens.Changed -= ReadScreens;
             viewModel.Flush();
         };
         viewModel.PropertyChanged += (_, e) =>
@@ -48,6 +51,8 @@ public partial class MainWindow : Window
                 UpdateMaximizeButton();
         };
         UpdateMaximizeButton();
+
+        void ReadScreens(object? sender, EventArgs e) => viewModel.ConnectedScreens = Core.Screens.List();
     }
 
     /// <summary>İkinci kez açılınca bu pencere öne gelir.</summary>

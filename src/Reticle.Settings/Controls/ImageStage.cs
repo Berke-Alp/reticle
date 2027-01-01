@@ -79,7 +79,9 @@ public sealed class ImageStage : Control
                 return default;
             var pixels = _file.Bitmap?.PixelSize ?? new PixelSize(1, 1);
             var size = new Size(pixels.Width, pixels.Height) * (Scale * image.Size / 100);
-            var center = new Point(Bounds.Width / 2 + image.X * Scale, Bounds.Height / 2 + image.Y * Scale);
+            var center = new Point(
+                Bounds.Width / 2 + Math.Clamp(image.X, -Screen.Width / 2, Screen.Width / 2) * Scale,
+                Bounds.Height / 2 + Math.Clamp(image.Y, -Screen.Height / 2, Screen.Height / 2) * Scale);
             return new Rect(center - new Point(size.Width / 2, size.Height / 2), size);
         }
     }
@@ -116,9 +118,9 @@ public sealed class ImageStage : Control
     {
         base.OnPointerPressed(e);
         var point = e.GetCurrentPoint(this);
-        if (Image is not { } image || !point.Properties.IsLeftButtonPressed || !Frame.Contains(point.Position))
+        if (Image is null || ViewModel is not { } page || !point.Properties.IsLeftButtonPressed || !Frame.Contains(point.Position))
             return;
-        _drag = (point.Position, image.X, image.Y);
+        _drag = (point.Position, page.X, page.Y);
         e.Pointer.Capture(this);
     }
 

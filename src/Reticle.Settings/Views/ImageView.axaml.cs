@@ -1,4 +1,3 @@
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
@@ -9,8 +8,6 @@ namespace Reticle.Settings.Views;
 
 public partial class ImageView : UserControl
 {
-    private Screens? _screens;
-
     public ImageView()
     {
         InitializeComponent();
@@ -23,28 +20,6 @@ public partial class ImageView : UserControl
     }
 
     private ImageViewModel? ViewModel => DataContext as ImageViewModel;
-
-    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        base.OnAttachedToVisualTree(e);
-        _screens = TopLevel.GetTopLevel(this)?.Screens;
-        if (_screens is not null)
-            _screens.Changed += ReadScreen;
-        ReadScreen(null, EventArgs.Empty);
-    }
-
-    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        base.OnDetachedFromVisualTree(e);
-        if (_screens is not null)
-            _screens.Changed -= ReadScreen;
-    }
-
-    private void ReadScreen(object? sender, EventArgs e)
-    {
-        if (ViewModel is { } page && _screens?.Primary is { Bounds: { Width: > 0, Height: > 0 } bounds })
-            page.Screen = bounds.Size;
-    }
 
     private async void Browse(object? sender, RoutedEventArgs e)
     {
