@@ -22,6 +22,8 @@ public partial class App : Application
             var window = new MainWindow(new MainViewModel(store, config, new OverlayClient(), autoStart, new VelopackUpdater(), SystemLanguage.Detect()));
             desktop.MainWindow = window;
             SingleInstance.OnSecondLaunch(() => Dispatcher.UIThread.Post(window.BringToFront));
+            var exit = ExitSignal.Listen(() => Dispatcher.UIThread.Post(window.Close));
+            window.Closed += (_, _) => exit.Dispose();
         }
         base.OnFrameworkInitializationCompleted();
     }

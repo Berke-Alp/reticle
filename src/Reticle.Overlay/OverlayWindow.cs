@@ -193,6 +193,7 @@ internal sealed unsafe class OverlayWindow
                 SetVisible(!_visible);
                 break;
             case TrayCommand.Exit:
+                ExitSignal.Send();
                 DestroyWindow(_window);
                 break;
         }

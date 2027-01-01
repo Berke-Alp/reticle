@@ -23,7 +23,7 @@ public sealed class EditorViewModelTests : IDisposable
     private CrosshairDesign Sent => _overlay.Received[^1].Current;
 
     private IEnumerable<SettingSlider> AllSliders =>
-        [.. _editor.LineSliders, .. _editor.CenterSliders, .. _editor.HollowSliders, .. _editor.RingSliders, .. _editor.LookSliders];
+        [.. _editor.LineSliders, .. _editor.CenterSliders, .. _editor.RingSliders, .. _editor.LookSliders];
 
     [Fact]
     public void Every_slider_changes_its_own_setting_within_the_allowed_range()
@@ -157,11 +157,13 @@ public sealed class EditorViewModelTests : IDisposable
     [Fact]
     public void Center_can_be_hollow()
     {
-        Assert.True(_editor.CenterFilled);
-        Assert.False(_editor.CenterHollow);
+        var thickness = _editor.CenterSliders[1];
+        Assert.Equal((true, "Thickness", false), (_editor.CenterFilled, thickness.Label, thickness.IsEnabled));
         _editor.CenterFilled = false;
         Assert.False(Sent.CenterFilled);
-        Assert.True(_editor.CenterHollow);
+        Assert.True(thickness.IsEnabled);
+        _editor.CenterFilled = true;
+        Assert.False(thickness.IsEnabled);
     }
 
     [Fact]

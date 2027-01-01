@@ -26,10 +26,9 @@ public sealed class EditorViewModel : ViewModelBase
         CenterSliders =
         [
             new(this, () => Localizer.Say(Text.Size), 0, 40, d => d.CenterSize, (d, v) => d with { CenterSize = v }, PixelsOrOff),
-        ];
-        HollowSliders =
-        [
-            new(this, () => Localizer.Say(Text.Thickness), 1, 10, d => d.CenterThickness, (d, v) => d with { CenterThickness = v }, Pixels),
+            // İçi doluyken etkisi yok; yine de görünür ki kutucuğun neyi açtığı anlaşılsın.
+            new(this, () => Localizer.Say(Text.Thickness), 1, 10, d => d.CenterThickness, (d, v) => d with { CenterThickness = v }, Pixels,
+                isUsed: d => !d.CenterFilled),
         ];
         RingSliders =
         [
@@ -65,7 +64,6 @@ public sealed class EditorViewModel : ViewModelBase
 
     public IReadOnlyList<SettingSlider> LineSliders { get; }
     public IReadOnlyList<SettingSlider> CenterSliders { get; }
-    public IReadOnlyList<SettingSlider> HollowSliders { get; }
     public IReadOnlyList<SettingSlider> RingSliders { get; }
     public IReadOnlyList<SettingSlider> RgbSliders { get; }
     public IReadOnlyList<SettingSlider> LookSliders { get; }
@@ -111,8 +109,6 @@ public sealed class EditorViewModel : ViewModelBase
         get => Design.CenterFilled;
         set => Change(Design with { CenterFilled = value });
     }
-
-    public bool CenterHollow => !CenterFilled;
 
     /// <summary>Palet, HEX ve R-G-B sürgülerinin değiştirdiği renk.</summary>
     public ColorTarget ColorTarget
@@ -232,7 +228,7 @@ public sealed class EditorViewModel : ViewModelBase
         // Kullanıcı aynı rengi "ff00aa" diye yazıyorsa kutuya dokunma.
         if (!Palette.TryParseHex(Hex, out var typed) || typed != EditedColor)
             TidyHex();
-        foreach (var slider in (SettingSlider[])[.. LineSliders, .. CenterSliders, .. HollowSliders, .. RingSliders, .. RgbSliders, .. LookSliders])
+        foreach (var slider in (SettingSlider[])[.. LineSliders, .. CenterSliders, .. RingSliders, .. RgbSliders, .. LookSliders])
             slider.Refresh();
         Raise(null);
     }

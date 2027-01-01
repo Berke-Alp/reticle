@@ -6,9 +6,14 @@
              xmlns:vm="using:Reticle.Settings.ViewModels"
              x:Class="Reticle.Settings.Views.EditorView"
              x:DataType="vm:EditorViewModel">
+  <UserControl.Styles>
+    <Style Selector="Grid.slider:disabled > TextBlock">
+      <Setter Property="Opacity" Value="0.4" />
+    </Style>
+  </UserControl.Styles>
   <UserControl.DataTemplates>
     <DataTemplate DataType="vm:SettingSlider">
-      <Grid ColumnDefinitions="88,*,52" MinHeight="28" IsEnabled="{Binding IsEnabled}">
+      <Grid Classes="slider" ColumnDefinitions="88,*,52" MinHeight="28" IsEnabled="{Binding IsEnabled}">
         <TextBlock Text="{Binding Label}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
         <Slider Grid.Column="1" Minimum="{Binding Minimum}" Maximum="{Binding Maximum}" Value="{Binding Value}"
                 AutomationProperties.Name="{Binding Label}" />
@@ -119,7 +124,6 @@
               </UniformGrid>
               <ItemsControl ItemsSource="{Binding CenterSliders}" />
               <CheckBox Content="{l:Say CenterFilled}" IsChecked="{Binding CenterFilled}" IsEnabled="{Binding IsDrawn}" />
-              <ItemsControl ItemsSource="{Binding HollowSliders}" IsVisible="{Binding CenterHollow}" />
             </StackPanel>
             <StackPanel Spacing="4">
               <Border Classes="section"><TextBlock Text="{l:Say Ring}" /></Border>
