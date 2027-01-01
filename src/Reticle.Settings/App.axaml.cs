@@ -17,9 +17,9 @@ public partial class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             var store = new ConfigStore(AppInfo.DataFolder);
-            var config = store.LoadOrDefault(AppContext.BaseDirectory);
+            var config = store.LoadOrDefault(LegacyInstall.FindFolder());
             var autoStart = new AutoStart(Path.Combine(AppContext.BaseDirectory, AppInfo.OverlayExe));
-            var window = new MainWindow(new MainViewModel(store, config, new OverlayClient(), autoStart, SystemLanguage.Detect()));
+            var window = new MainWindow(new MainViewModel(store, config, new OverlayClient(), autoStart, new VelopackUpdater(), SystemLanguage.Detect()));
             desktop.MainWindow = window;
             SingleInstance.OnSecondLaunch(() => Dispatcher.UIThread.Post(window.BringToFront));
         }

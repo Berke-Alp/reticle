@@ -29,6 +29,19 @@ internal static unsafe partial class Native
     }
 
     [StructLayout(LayoutKind.Sequential)]
+    public struct STARTUPINFOW
+    {
+        public int Size;
+        public nint Reserved, Desktop, Title;
+        public int X, Y, Width, Height, CharsX, CharsY, Fill, Flags;
+        public short ShowWindow, ReservedLength;
+        public nint ReservedBytes, Input, Output, Error;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct PROCESS_INFORMATION { public nint Process, Thread; public int ProcessId, ThreadId; }
+
+    [StructLayout(LayoutKind.Sequential)]
     public struct POINT { public int X, Y; }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -120,8 +133,12 @@ internal static unsafe partial class Native
     [LibraryImport("gdi32")] public static partial int DeleteObject(nint item);
 
     [LibraryImport("shell32")] public static partial int Shell_NotifyIconW(uint message, NOTIFYICONDATAW* data);
-    [LibraryImport("shell32", StringMarshalling = StringMarshalling.Utf16)]
-    public static partial nint ShellExecuteW(nint window, string? verb, string file, string? parameters, string? folder, int show);
+    [LibraryImport("kernel32", StringMarshalling = StringMarshalling.Utf16)]
+    public static partial int CreateProcessW(string file, char* commandLine, nint processSecurity, nint threadSecurity,
+        int inheritHandles, uint flags, nint environment, string folder, STARTUPINFOW* startup, PROCESS_INFORMATION* process);
+
+    [LibraryImport("kernel32")]
+    public static partial int CloseHandle(nint handle);
 
     [LibraryImport("gdiplus")] public static partial int GdiplusStartup(nint* token, GdiplusStartupInput* input, nint output);
     [LibraryImport("gdiplus")] public static partial void GdiplusShutdown(nint token);

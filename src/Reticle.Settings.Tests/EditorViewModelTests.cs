@@ -14,7 +14,7 @@ public sealed class EditorViewModelTests : IDisposable
 
     public EditorViewModelTests()
     {
-        _main = new MainViewModel(new ConfigStore(Path.Combine(_folder, "data")), new AppConfig(), _overlay, new AutoStart("yok", @"Software\ReticleTests\yok"), "en");
+        _main = new MainViewModel(new ConfigStore(Path.Combine(_folder, "data")), new AppConfig(), _overlay, new AutoStart("yok", @"Software\ReticleTests\yok"), new FakeUpdater(), "en");
         _editor = _main.Editor;
     }
 

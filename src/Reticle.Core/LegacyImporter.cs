@@ -39,6 +39,9 @@ public static class LegacyImporter
         "Heart\t0\t2\t4\t1\t10\t255\t105\t180\t100\t0\t0\t6\t1\t1\t0\t2\t0",
     ]);
 
+    public static bool HasFiles(string folder) =>
+        File.Exists(Path.Combine(folder, "crosshair.ini")) || File.Exists(Path.Combine(folder, "presets.txt"));
+
     /// <returns>Klasörde eski dosya yoksa null.</returns>
     public static AppConfig? TryImport(string folder)
     {

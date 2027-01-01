@@ -1,4 +1,5 @@
 using Avalonia;
+using Reticle.Core;
 
 namespace Reticle.Settings;
 
@@ -7,7 +8,10 @@ internal static class Program
     [STAThread]
     public static void Main(string[] args)
     {
-        if (SingleInstance.TryClaim())
+        VelopackUpdater.Initialize(args);
+        if (args.Contains(AppInfo.UpdateArgument))
+            VelopackUpdater.RunSilently();
+        else if (SingleInstance.TryClaim())
             BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
     }
 

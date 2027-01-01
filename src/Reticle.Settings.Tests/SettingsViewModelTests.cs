@@ -17,7 +17,7 @@ public sealed class SettingsViewModelTests : IDisposable
     public SettingsViewModelTests()
     {
         _main = new MainViewModel(new ConfigStore(Path.Combine(Path.GetTempPath(), "reticle-kullanilmaz")), new AppConfig(),
-            _overlay, new AutoStart(@"C:\Oyun\Reticle.exe", _runKey), "en");
+            _overlay, new AutoStart(@"C:\Oyun\Reticle.exe", _runKey), new FakeUpdater(), "en");
         _settings = _main.Settings;
     }
 

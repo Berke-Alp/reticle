@@ -15,7 +15,7 @@ public sealed class MainViewModel : ViewModelBase
     private readonly DispatcherTimer _saveTimer;
     private bool? _overlayVisible;
 
-    public MainViewModel(ConfigStore store, AppConfig config, IOverlay overlay, AutoStart autoStart, string windowsLanguage)
+    public MainViewModel(ConfigStore store, AppConfig config, IOverlay overlay, AutoStart autoStart, IUpdater updater, string windowsLanguage)
     {
         _store = store;
         _overlay = overlay;
@@ -26,7 +26,7 @@ public sealed class MainViewModel : ViewModelBase
         _saveTimer.Tick += (_, _) => SaveNow();
         Editor = new EditorViewModel(this, store);
         Presets = new PresetsViewModel(this);
-        Settings = new SettingsViewModel(this, autoStart);
+        Settings = new SettingsViewModel(this, autoStart, updater);
     }
 
     public EditorViewModel Editor { get; }
@@ -55,7 +55,9 @@ public sealed class MainViewModel : ViewModelBase
         _ => Text.About,
     });
 
-    public string VersionText => string.Format(Localizer.Say(Text.AboutVersion), typeof(AppInfo).Assembly.GetName().Version!.ToString(3));
+    public string VersionText => string.Format(Localizer.Say(Text.AboutVersion), Version);
+
+    public static string Version { get; } = typeof(AppInfo).Assembly.GetName().Version!.ToString(3);
 
     /// <summary>Kayıtlı kısayol başka programda olduğu için şu an çalışmıyor.</summary>
     public bool HotkeyBroken { get; private set => Set(ref field, value); }

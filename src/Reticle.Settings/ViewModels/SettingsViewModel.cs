@@ -4,17 +4,18 @@ using Reticle.Core.Localization;
 
 namespace Reticle.Settings.ViewModels;
 
-/// <summary>Dil, Windows ile başlatma ve göster/gizle kısayolu.</summary>
+/// <summary>Dil, Windows ile başlatma, göster/gizle kısayolu ve güncellemeler.</summary>
 public sealed class SettingsViewModel : ViewModelBase
 {
     private readonly MainViewModel _main;
     private readonly AutoStart _autoStart;
     private (Text Message, Hotkey Tried)? _problem;
 
-    public SettingsViewModel(MainViewModel main, AutoStart autoStart)
+    public SettingsViewModel(MainViewModel main, AutoStart autoStart, IUpdater updater)
     {
         _main = main;
         _autoStart = autoStart;
+        Updates = new UpdateViewModel(main, updater);
         main.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(MainViewModel.Language))
@@ -23,6 +24,8 @@ public sealed class SettingsViewModel : ViewModelBase
                 RaiseShortcut();
         };
     }
+
+    public UpdateViewModel Updates { get; }
 
     public string Language
     {

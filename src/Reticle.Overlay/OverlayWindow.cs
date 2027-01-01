@@ -198,13 +198,37 @@ internal sealed unsafe class OverlayWindow
         }
     }
 
-    private void OpenSettings()
+    public void OpenSettings()
     {
-        const int showNormal = 1, lastErrorCode = 32;
         const uint warning = 0x30;
-        var exe = Path.Combine(AppContext.BaseDirectory, AppInfo.SettingsExe);
-        if (ShellExecuteW(0, null, exe, null, AppContext.BaseDirectory, showNormal) <= lastErrorCode)
+        if (!StartSettings(argument: null))
             MessageBoxW(0, Say(Text.SettingsMissing), AppInfo.Name, warning);
+    }
+
+    /// <summary>
+    /// Güncelleme denetimi ayrı ve kısa ömürlü bir process'tir; ağ kodu sürekli açık duran overlay'in RAM'ini büyütmesin.
+    /// </summary>
+    public static void CheckForUpdates()
+    {
+        // Velopack kurulumunda uygulama bir alt klasördedir, yanında Update.exe olur.
+        if (File.Exists(Path.Combine(AppContext.BaseDirectory, "..", "Update.exe")))
+            StartSettings(AppInfo.UpdateArgument);
+    }
+
+    private static bool StartSettings(string? argument)
+    {
+        // ShellExecute değil: Windows kabuğunu yükleyip overlay'in RAM'ini 1,2 MB artırıyor.
+        var exe = Path.Combine(AppContext.BaseDirectory, AppInfo.SettingsExe);
+        var startup = new STARTUPINFOW { Size = sizeof(STARTUPINFOW) };
+        PROCESS_INFORMATION process;
+        fixed (char* commandLine = $"\"{exe}\" {argument}")
+        {
+            if (CreateProcessW(exe, commandLine, 0, 0, 0, 0, 0, AppContext.BaseDirectory, &startup, &process) == 0)
+                return false;
+        }
+        CloseHandle(process.Thread);
+        CloseHandle(process.Process);
+        return true;
     }
 
     private string Say(Text key) => Strings.Get(_config.Language ?? _windowsLanguage, key);

@@ -10,7 +10,7 @@ public sealed class ConfigStore(string folder)
     public bool Exists => File.Exists(_file);
 
     /// <summary>Dosya okunamıyorsa (ör. başka program kilitlediyse) kısa süre bekler, olmazsa varsayılanları verir.</summary>
-    public AppConfig LoadOrDefault(string legacyFolder)
+    public AppConfig LoadOrDefault(string? legacyFolder)
     {
         for (var attempt = 0; attempt < 3; attempt++)
         {
@@ -26,11 +26,11 @@ public sealed class ConfigStore(string folder)
         return Fresh();
     }
 
-    /// <param name="legacyFolder">Kayıt yoksa 1.0.5 dosyalarının aranacağı klasör.</param>
-    public AppConfig Load(string legacyFolder)
+    /// <param name="legacyFolder">Kayıt yoksa 1.0.5 dosyalarının aranacağı klasör (<see cref="LegacyInstall"/>).</param>
+    public AppConfig Load(string? legacyFolder)
     {
         if (!Exists)
-            return Import(legacyFolder) ?? Fresh();
+            return (legacyFolder is null ? null : Import(legacyFolder)) ?? Fresh();
         if (AppConfig.FromUtf8(File.ReadAllBytes(_file)) is { } config)
             return config;
         File.Copy(_file, _file + ".bak", overwrite: true);

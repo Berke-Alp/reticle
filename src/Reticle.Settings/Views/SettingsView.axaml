@@ -52,6 +52,18 @@
                     Content="{l:Say Default}" Command="{Binding ResetShortcut}" />
           </Grid>
         </Border>
+
+        <Border Classes="row" IsVisible="{Binding Updates.IsAvailable}">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20">
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Classes="rowTitle" Text="{l:Say Updates}" />
+              <TextBlock Classes="rowNote" Classes.warning="{Binding Updates.HasFailed}" Text="{Binding Updates.Note}"
+                         AutomationProperties.LiveSetting="Polite" />
+            </StackPanel>
+            <Button Grid.Column="1" Classes="secondary" MinHeight="42" VerticalAlignment="Center"
+                    Content="{Binding Updates.ButtonText}" IsEnabled="{Binding Updates.CanPress}" Command="{Binding Updates.Press}" />
+          </Grid>
+        </Border>
       </StackPanel>
     </Border>
   </ScrollViewer>

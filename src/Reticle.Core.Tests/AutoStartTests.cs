@@ -34,4 +34,27 @@ public sealed class AutoStartTests : IDisposable
         start.IsEnabled = true;
         Assert.True(start.IsEnabled);
     }
+
+    [Fact]
+    public void Uninstalling_leaves_the_entry_of_another_copy()
+    {
+        var other = new AutoStart(@"C:\Eski\Reticle.exe", _key) { IsEnabled = true };
+        var start = new AutoStart(@"C:\Yeni\Reticle.exe", _key);
+        start.RemoveOwn();
+        Assert.True(other.IsEnabled);
+        start.IsEnabled = true;
+        start.RemoveOwn();
+        Assert.False(start.IsEnabled);
+    }
+
+    [Fact]
+    public void An_existing_entry_moves_to_the_new_copy()
+    {
+        var start = new AutoStart(@"C:\Yeni\Reticle.exe", _key);
+        start.TakeOver();
+        Assert.False(start.IsEnabled); // kapalıysa açılmaz
+        new AutoStart(@"C:\Eski\Reticle.exe", _key).IsEnabled = true;
+        start.TakeOver();
+        Assert.True(start.IsEnabled);
+    }
 }
