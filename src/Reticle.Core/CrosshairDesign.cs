@@ -1,7 +1,6 @@
 namespace Reticle.Core;
 
-/// <summary>Sıra 1.0.5'in Shape değerleriyle (0-2) uyumludur; araya ekleme yapma.</summary>
-public enum CenterShape { Square, Circle, Diamond, Star, Heart, Roof }
+public enum CenterShape { Square, Circle, Diamond, Star, Heart, Roof, Triangle, Hexagon }
 
 /// <summary>Bir nişangâhın bütün ayarları. Ölçüler fiziksel pikseldir, 0 olan parça kapalıdır.</summary>
 /// <remarks>
@@ -32,6 +31,9 @@ public sealed record CrosshairDesign(
 {
     public static CrosshairDesign Default { get; } = new();
 
+    /// <summary>Boşluk en çok bu kadar olabilir; yoksa çok parçalı halka tamamen silinirdi.</summary>
+    public static int MaxRingGap(int segments) => Math.Min(80, 320 / segments);
+
     public CrosshairDesign Clamped() => this with
     {
         LineLength = Math.Clamp(LineLength, 0, 40),
@@ -43,8 +45,8 @@ public sealed record CrosshairDesign(
         CenterThickness = Math.Clamp(CenterThickness, 1, 10),
         RingRadius = Math.Clamp(RingRadius, 0, 60),
         RingThickness = Math.Clamp(RingThickness, 1, 10),
-        RingSegments = Math.Clamp(RingSegments, 1, 4),
-        RingGapDegrees = Math.Clamp(RingGapDegrees, 5, 80),
+        RingSegments = Math.Clamp(RingSegments, 1, 16),
+        RingGapDegrees = Math.Clamp(RingGapDegrees, 5, MaxRingGap(Math.Clamp(RingSegments, 1, 16))),
         Outline = Math.Clamp(Outline, 0, 3),
         OutlineColor = Palette.TryParseHex(OutlineColor, out var outlineHex) ? outlineHex : Default.OutlineColor,
         Opacity = Math.Clamp(Opacity, 10, 100),

@@ -19,7 +19,7 @@ public class CrosshairDesignTests
 
     [Theory]
     [InlineData(-999, 0, 1, 0, 0, 0, 0, 1, 1, 5, 0, 10)]
-    [InlineData(999, 40, 10, 20, 359, 40, 60, 10, 4, 80, 3, 100)]
+    [InlineData(999, 40, 10, 20, 359, 40, 60, 10, 16, 20, 3, 100)]
     public void Clamped_pulls_every_field_into_range(
         int v, int length, int thickness, int gap, int rotation, int center,
         int radius, int ringThickness, int segments, int ringGap, int outline, int opacity)
@@ -40,6 +40,14 @@ public class CrosshairDesignTests
         Assert.Equal(("#00FF00", "#000000"), (d.Color, d.OutlineColor));
         Assert.Equal(thickness, d.CenterThickness);
     }
+
+    [Theory]
+    [InlineData(1, 80)]
+    [InlineData(4, 80)]
+    [InlineData(8, 40)]
+    [InlineData(16, 20)]
+    public void Ring_gap_never_swallows_the_ring(int segments, int gap) =>
+        Assert.Equal(gap, new CrosshairDesign { RingSegments = segments, RingGapDegrees = 80 }.Clamped().RingGapDegrees);
 
     [Theory]
     [InlineData("a6ff4d", "#A6FF4D")]

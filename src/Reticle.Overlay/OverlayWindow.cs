@@ -43,7 +43,7 @@ internal sealed unsafe class OverlayWindow
 
         Draw();
         SetVisible(true);
-        if (!_hotkey.TryChange(config.Hotkey))
+        if (!TryChangeHotkey(config.Hotkey))
             _tray.Notify(string.Format(Say(Text.ShortcutUnavailable), HotkeyText.Format(config.Hotkey)));
     }
 
@@ -105,7 +105,14 @@ internal sealed unsafe class OverlayWindow
         _config = next;
         if (redraw)
             Draw();
-        return _hotkey.TryChange(next.Hotkey) ? OverlayProtocol.Applied : OverlayProtocol.AppliedHotkeyTaken;
+        return TryChangeHotkey(next.Hotkey) ? OverlayProtocol.Applied : OverlayProtocol.AppliedHotkeyTaken;
+    }
+
+    private bool TryChangeHotkey(Hotkey hotkey)
+    {
+        var changed = _hotkey.TryChange(hotkey);
+        _tray.SetTip(_hotkey.Current is { } current ? $"{AppInfo.Name} ({HotkeyText.Format(current)})" : AppInfo.Name);
+        return changed;
     }
 
     private void SetVisible(bool visible)

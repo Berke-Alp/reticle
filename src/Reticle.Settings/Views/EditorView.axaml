@@ -49,7 +49,12 @@
           </Grid>
           <Border CornerRadius="10" BorderThickness="1" BorderBrush="{StaticResource Line}" Background="{Binding Ground}"
                   ClipToBounds="True" HorizontalAlignment="Center">
-            <c:CrosshairPreview Name="Preview" Design="{Binding Design}" Opacity="{Binding PreviewOpacity}" />
+            <Panel>
+              <!-- Ekranın ortasını gösteren kılavuz çizgileri. -->
+              <Rectangle Width="1" Fill="#28808080" HorizontalAlignment="Center" />
+              <Rectangle Height="1" Fill="#28808080" VerticalAlignment="Center" />
+              <c:CrosshairPreview Name="Preview" Design="{Binding Design}" Opacity="{Binding PreviewOpacity}" />
+            </Panel>
           </Border>
         </DockPanel>
 
@@ -78,7 +83,7 @@
             </StackPanel>
             <StackPanel Spacing="4">
               <Border Classes="section"><TextBlock Text="{l:Say Center}" /></Border>
-              <UniformGrid Columns="6" ColumnSpacing="6" Margin="0,6,0,4" IsEnabled="{Binding IsDrawn}">
+              <UniformGrid Columns="8" ColumnSpacing="4" Margin="0,6,0,4" IsEnabled="{Binding IsDrawn}">
                 <RadioButton Theme="{StaticResource Tile}" ToolTip.Tip="{l:Say ShapeSquare}" AutomationProperties.Name="{l:Say ShapeSquare}"
                              IsChecked="{Binding Shape, Converter={x:Static l:EnumMatch.Instance}, ConverterParameter={x:Static core:CenterShape.Square}}">
                   <Path Classes="shape" Data="{StaticResource ShapeSquare}" />
@@ -90,6 +95,14 @@
                 <RadioButton Theme="{StaticResource Tile}" ToolTip.Tip="{l:Say ShapeDiamond}" AutomationProperties.Name="{l:Say ShapeDiamond}"
                              IsChecked="{Binding Shape, Converter={x:Static l:EnumMatch.Instance}, ConverterParameter={x:Static core:CenterShape.Diamond}}">
                   <Path Classes="shape" Data="{StaticResource ShapeDiamond}" />
+                </RadioButton>
+                <RadioButton Theme="{StaticResource Tile}" ToolTip.Tip="{l:Say ShapeTriangle}" AutomationProperties.Name="{l:Say ShapeTriangle}"
+                             IsChecked="{Binding Shape, Converter={x:Static l:EnumMatch.Instance}, ConverterParameter={x:Static core:CenterShape.Triangle}}">
+                  <Path Classes="shape" Data="{StaticResource ShapeTriangle}" />
+                </RadioButton>
+                <RadioButton Theme="{StaticResource Tile}" ToolTip.Tip="{l:Say ShapeHexagon}" AutomationProperties.Name="{l:Say ShapeHexagon}"
+                             IsChecked="{Binding Shape, Converter={x:Static l:EnumMatch.Instance}, ConverterParameter={x:Static core:CenterShape.Hexagon}}">
+                  <Path Classes="shape" Data="{StaticResource ShapeHexagon}" />
                 </RadioButton>
                 <RadioButton Theme="{StaticResource Tile}" ToolTip.Tip="{l:Say ShapeStar}" AutomationProperties.Name="{l:Say ShapeStar}"
                              IsChecked="{Binding Shape, Converter={x:Static l:EnumMatch.Instance}, ConverterParameter={x:Static core:CenterShape.Star}}">

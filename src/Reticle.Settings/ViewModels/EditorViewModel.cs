@@ -35,9 +35,9 @@ public sealed class EditorViewModel : ViewModelBase
         [
             new(this, () => Localizer.Say(Text.Radius), 0, 60, d => d.RingRadius, (d, v) => d with { RingRadius = v }, PixelsOrOff),
             new(this, () => Localizer.Say(Text.Thickness), 1, 10, d => d.RingThickness, (d, v) => d with { RingThickness = v }, Pixels),
-            new(this, () => Localizer.Say(Text.Segments), 1, 4, d => d.RingSegments, (d, v) => d with { RingSegments = v },
+            new(this, () => Localizer.Say(Text.Segments), 1, 16, d => d.RingSegments, (d, v) => (d with { RingSegments = v }).Clamped(),
                 v => v == 1 ? Localizer.Say(Text.Full) : v.ToString()),
-            new(this, () => Localizer.Say(Text.RingGap), 5, 80, d => d.RingGapDegrees, (d, v) => d with { RingGapDegrees = v }, Degrees),
+            new(this, () => Localizer.Say(Text.RingGap), 5, d => CrosshairDesign.MaxRingGap(d.RingSegments), d => d.RingGapDegrees, (d, v) => d with { RingGapDegrees = v }, Degrees),
         ];
         RgbSliders = [Channel("R", 16), Channel("G", 8), Channel("B", 0)];
         LookSliders =
@@ -100,7 +100,7 @@ public sealed class EditorViewModel : ViewModelBase
         {
             if (value is not { } shape)
                 return;
-            // Yıldız, kalp ve çatı birkaç pikselde okunmuyor.
+            // Köşeli şekiller birkaç pikselde okunmuyor.
             var firstSize = shape >= CenterShape.Star ? 16 : 4;
             Change(Design with { CenterShape = shape, CenterSize = Design.CenterSize > 0 ? Design.CenterSize : firstSize });
         }

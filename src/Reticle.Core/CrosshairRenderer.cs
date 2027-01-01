@@ -165,6 +165,8 @@ public static class CrosshairRenderer
         CenterShape.Diamond => (x, y) => Math.Abs(x) + Math.Abs(y) - r * DiamondScale,
         CenterShape.Star => Polygon(Star(r)),
         CenterShape.Heart => Polygon(Heart(r)),
+        CenterShape.Triangle => Polygon([(0, -r), (0.957 * r, 0.739 * r), (-0.957 * r, 0.739 * r)]),
+        CenterShape.Hexagon => Polygon(Hexagon(r)),
         CenterShape.Roof => Polygon([(0, -0.75 * r), (r, 0.7 * r), (0.55 * r, 0.7 * r), (0, -0.1 * r), (-0.55 * r, 0.7 * r), (-r, 0.7 * r)]),
         _ => (x, y) => Math.Max(Math.Abs(x), Math.Abs(y)) - r,
     };
@@ -175,6 +177,10 @@ public static class CrosshairRenderer
             var length = i % 2 == 0 ? r : r * 0.42;
             return (length * Math.Sin(i * Math.PI / 5), -length * Math.Cos(i * Math.PI / 5));
         })];
+
+    /// <summary>Köşeleri sağda ve solda.</summary>
+    private static (double X, double Y)[] Hexagon(double r) =>
+        [.. Enumerable.Range(0, 6).Select(i => (r * Math.Cos(i * Math.PI / 3), r * Math.Sin(i * Math.PI / 3)))];
 
     /// <summary>Sağ yarı iki Bézier eğrisidir, sol yarı aynasıdır.</summary>
     private static (double X, double Y)[] Heart(double r)

@@ -76,6 +76,7 @@ public class CrosshairRendererTests
     [InlineData(2, 2)]
     [InlineData(3, 3)]
     [InlineData(4, 4)]
+    [InlineData(16, 16)]
     public void Ring_has_one_gap_per_segment(int segments, int gaps)
     {
         var b = CrosshairRenderer.Render(Empty with { RingRadius = 30, RingSegments = segments, Outline = 0 });
@@ -94,6 +95,8 @@ public class CrosshairRendererTests
     [InlineData(CenterShape.Star)]
     [InlineData(CenterShape.Heart)]
     [InlineData(CenterShape.Roof)]
+    [InlineData(CenterShape.Triangle)]
+    [InlineData(CenterShape.Hexagon)]
     public void Every_center_shape_is_drawn_and_not_clipped(CenterShape shape)
     {
         var b = CrosshairRenderer.Render(Empty with { CenterShape = shape, CenterSize = 40, Outline = 3 });
@@ -148,6 +151,8 @@ public class CrosshairRendererTests
     [InlineData(CenterShape.Diamond)]
     [InlineData(CenterShape.Star)]
     [InlineData(CenterShape.Heart)]
+    [InlineData(CenterShape.Triangle)]
+    [InlineData(CenterShape.Hexagon)]
     public void Hollow_shapes_have_the_same_edge_but_an_empty_middle(CenterShape shape)
     {
         var filled = Empty with { CenterShape = shape, CenterSize = 40, Outline = 0 };

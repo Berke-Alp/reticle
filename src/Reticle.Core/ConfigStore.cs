@@ -70,12 +70,20 @@ public sealed class ConfigStore(string folder)
     private AppConfig? Import(string legacyFolder)
     {
         var config = LegacyImporter.TryImport(legacyFolder);
-        if (config?.Current.ImagePath is not { } source)
+        // Eskisinde tek görsel vardı; kullanan bütün tasarımlar aynı dosyayı gösterir.
+        if (config is null || config.Presets.Select(p => p.Design).Append(config.Current)
+                .FirstOrDefault(d => d.ImagePath is not null)?.ImagePath is not { } source)
             return config;
         // Eski klasör silinse de görsel kaybolmasın.
         Directory.CreateDirectory(folder);
         var copy = Path.Combine(folder, "crosshair.png");
         File.Copy(source, copy, overwrite: true);
-        return config with { Current = config.Current with { ImagePath = copy } };
+        return config with
+        {
+            Current = Moved(config.Current),
+            Presets = [.. config.Presets.Select(p => p with { Design = Moved(p.Design) })],
+        };
+
+        CrosshairDesign Moved(CrosshairDesign d) => d.ImagePath is null ? d : d with { ImagePath = copy };
     }
 }

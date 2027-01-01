@@ -14,6 +14,7 @@ internal sealed unsafe class TrayIcon
 
     private readonly nint _window;
     private readonly nint _icon;
+    private string _tip = AppInfo.Name;
 
     public TrayIcon(nint window)
     {
@@ -31,8 +32,19 @@ internal sealed unsafe class TrayIcon
         var data = NewData(HasMessage | HasIcon | HasTip);
         data.CallbackMessage = CallbackMessage;
         data.Icon = _icon;
-        AppInfo.Name.CopyTo(new Span<char>(data.Tip, 127));
+        CopyTip(&data);
         Shell_NotifyIconW(Add, &data);
+    }
+
+    /// <summary>Simgenin üstüne gelince çıkan yazı.</summary>
+    public void SetTip(string tip)
+    {
+        if (tip == _tip)
+            return;
+        _tip = tip;
+        var data = NewData(HasTip);
+        CopyTip(&data);
+        Shell_NotifyIconW(Modify, &data);
     }
 
     public void Notify(string text)
@@ -68,6 +80,9 @@ internal sealed unsafe class TrayIcon
         DestroyMenu(menu);
         return (TrayCommand)command;
     }
+
+    private void CopyTip(NOTIFYICONDATAW* data) =>
+        _tip.AsSpan(0, Math.Min(_tip.Length, 127)).CopyTo(new Span<char>(data->Tip, 127));
 
     private NOTIFYICONDATAW NewData(uint flags) =>
         new() { Size = sizeof(NOTIFYICONDATAW), Window = _window, Id = 1, Flags = flags };

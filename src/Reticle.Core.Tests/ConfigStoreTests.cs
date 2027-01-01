@@ -23,7 +23,7 @@ public sealed class ConfigStoreTests : IDisposable
     {
         var c = _store.Load(_old.Path);
         Assert.Equal(CrosshairDesign.Default, c.Current);
-        Assert.Equal(["Classic Green", "Tiny Dot", "Turquoise T"], c.Presets.Select(p => p.Name));
+        Assert.Equal(["Classic Green", "Tiny Dot", "Turquoise T", "Ring and Dot", "Star", "Heart"], c.Presets.Select(p => p.Name));
         Assert.Null(c.Language);
         Assert.Equal(new Hotkey(3, 0x58), c.Hotkey);
     }
@@ -110,8 +110,11 @@ public sealed class ConfigStoreTests : IDisposable
     public void Imported_png_is_copied_next_to_the_config()
     {
         _old.Write("crosshair.ini", "[c]\nUsePng=1\n");
+        _old.Write("presets.txt", "Resim\t8\t2\t4\t1\t0\t0\t255\t0\t100\t0\t1\t0\t1\t1\n");
         var source = _old.Write("crosshair.png", "png");
-        var copy = _store.Load(_old.Path).Current.ImagePath;
+        var config = _store.Load(_old.Path);
+        var copy = config.Current.ImagePath;
+        Assert.Equal(copy, config.Presets[0].Design.ImagePath);
         Assert.Equal(Path.Combine(_data.Path, "Reticle", "crosshair.png"), copy);
         Assert.Equal("png", File.ReadAllText(copy!));
         Assert.True(File.Exists(source));

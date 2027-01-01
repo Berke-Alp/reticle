@@ -37,6 +37,8 @@ public static class Strings
         [Text.ShapeStar] = ["Yıldız", "Star", "Звезда"],
         [Text.ShapeHeart] = ["Kalp", "Heart", "Сердце"],
         [Text.ShapeRoof] = ["Çatı", "Roof", "Крыша"],
+        [Text.ShapeTriangle] = ["Üçgen", "Triangle", "Треугольник"],
+        [Text.ShapeHexagon] = ["Altıgen", "Hexagon", "Шестиугольник"],
         [Text.Ring] = ["Halka", "Ring", "Кольцо"],
         [Text.Radius] = ["Yarıçap", "Radius", "Радиус"],
         [Text.Segments] = ["Parça", "Segments", "Сегменты"],

@@ -29,6 +29,8 @@ public enum Text
     ShapeStar,
     ShapeHeart,
     ShapeRoof,
+    ShapeTriangle,
+    ShapeHexagon,
     Ring,
     Radius,
     Segments,

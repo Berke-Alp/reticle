@@ -66,6 +66,7 @@ public sealed class EditorViewModelTests : IDisposable
     [Theory]
     [InlineData(CenterShape.Circle, 4)]
     [InlineData(CenterShape.Heart, 16)]
+    [InlineData(CenterShape.Hexagon, 16)]
     public void Picking_a_shape_turns_the_center_on_at_a_readable_size(CenterShape shape, int size)
     {
         Assert.Null(_editor.Shape);
@@ -74,6 +75,16 @@ public sealed class EditorViewModelTests : IDisposable
         _editor.CenterSliders[0].Value = 9;
         _editor.Shape = CenterShape.Star;
         Assert.Equal((CenterShape.Star, 9), (Sent.CenterShape, Sent.CenterSize));
+    }
+
+    [Fact]
+    public void More_ring_segments_leave_less_room_for_the_gap()
+    {
+        SettingSlider segments = _editor.RingSliders[2], gap = _editor.RingSliders[3];
+        Assert.Equal(80, gap.Maximum);
+        segments.Value = 16;
+        Assert.Equal((16, 20), (Sent.RingSegments, Sent.RingGapDegrees));
+        Assert.Equal((20, 20), (gap.Maximum, gap.Value));
     }
 
     [Fact]

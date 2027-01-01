@@ -40,6 +40,8 @@
     <StreamGeometry x:Key="ShapeDiamond">M0 -9L9 0L0 9L-9 0Z</StreamGeometry>
     <StreamGeometry x:Key="ShapeStar">M0 -9L2.22 -3.06L8.56 -2.78L3.59 1.17L5.29 7.28L0 3.78L-5.29 7.28L-3.59 1.17L-8.56 -2.78L-2.22 -3.06Z</StreamGeometry>
     <StreamGeometry x:Key="ShapeHeart">M0 8.55C-4.5 4.95 -9 1.35 -9 -3.15C-9 -9 -1.8 -9.45 0 -3.78C1.8 -9.45 9 -9 9 -3.15C9 1.35 4.5 4.95 0 8.55Z</StreamGeometry>
+    <StreamGeometry x:Key="ShapeTriangle">M0 -9L8.6 6.65L-8.6 6.65Z</StreamGeometry>
+    <StreamGeometry x:Key="ShapeHexagon">M9 0L4.5 7.79L-4.5 7.79L-9 0L-4.5 -7.79L4.5 -7.79Z</StreamGeometry>
     <StreamGeometry x:Key="ShapeRoof">M0 -6.75L9 6.3L4.95 6.3L0 -0.9L-4.95 6.3L-9 6.3Z</StreamGeometry>
 
     <!-- Fluent sürgüsü ve onay kutusu, uygulamanın renkleriyle. -->
