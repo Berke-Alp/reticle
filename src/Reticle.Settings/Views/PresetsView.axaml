@@ -29,7 +29,7 @@
                 <StackPanel>
                   <Button Theme="{StaticResource PresetPreview}" Command="{Binding Apply}"
                           ToolTip.Tip="{l:Say Apply}" AutomationProperties.Name="{Binding ApplyLabel}">
-                    <c:CrosshairPreview Design="{Binding Design}" Height="120" Width="120" />
+                    <c:CrosshairPreview Design="{Binding Design}" Image="{Binding Image}" Height="120" Width="120" />
                   </Button>
                   <Grid ColumnDefinitions="*,Auto" Margin="14,8,8,8" MinHeight="32">
                     <TextBlock Text="{Binding Name}" ToolTip.Tip="{Binding Name}" IsVisible="{Binding !IsEditing}" FontWeight="SemiBold"

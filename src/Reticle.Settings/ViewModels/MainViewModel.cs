@@ -4,7 +4,7 @@ using Reticle.Core.Localization;
 
 namespace Reticle.Settings.ViewModels;
 
-public enum Page { Editor, Presets, Settings, About }
+public enum Page { Editor, Image, Presets, Settings, About }
 
 /// <summary>Ayarların tek sahibi: her değişiklik buradan overlay'e ve diske gider.</summary>
 public sealed class MainViewModel : ViewModelBase
@@ -24,14 +24,19 @@ public sealed class MainViewModel : ViewModelBase
         Localizer.Language = Language;
         _saveTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(800) };
         _saveTimer.Tick += (_, _) => SaveNow();
-        Editor = new EditorViewModel(this, store);
+        Editor = new EditorViewModel(this);
+        Image = new ImageViewModel(this, store);
         Presets = new PresetsViewModel(this);
         Settings = new SettingsViewModel(this, autoStart, updater);
     }
 
     public EditorViewModel Editor { get; }
+    public ImageViewModel Image { get; }
     public PresetsViewModel Presets { get; }
     public SettingsViewModel Settings { get; }
+
+    /// <summary>Ekrandaki nişangâhın sayfası.</summary>
+    public CrosshairPage Shown => Config.ShownImage is null ? Editor : Image;
 
     public AppConfig Config { get; private set; }
 
@@ -50,6 +55,7 @@ public sealed class MainViewModel : ViewModelBase
     public string PageTitle => Localizer.Say(Page switch
     {
         Page.Editor => Text.Editor,
+        Page.Image => Text.CustomCrosshair,
         Page.Presets => Text.Presets,
         Page.Settings => Text.Settings,
         _ => Text.About,

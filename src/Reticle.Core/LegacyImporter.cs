@@ -46,23 +46,26 @@ public static class LegacyImporter
     public static AppConfig? TryImport(string folder)
     {
         string ini = Path.Combine(folder, "crosshair.ini"), list = Path.Combine(folder, "presets.txt"),
-            image = Path.Combine(folder, "crosshair.png");
+            file = Path.Combine(folder, "crosshair.png");
         if (!File.Exists(ini) && !File.Exists(list))
             return null;
-        var png = File.Exists(image) ? image : null;
+        var png = File.Exists(file) ? file : null;
 
         var settings = File.Exists(ini) ? ReadIni(ini) : [];
         var values = Keys.Select((key, i) => Parse(settings.GetValueOrDefault("c/" + key), i)).ToArray();
-        var current = ToDesign(values, png);
+        var current = ToDesign(values);
+        var image = ToImage(values, png);
         var presets = File.Exists(list) ? ParsePresets(File.ReadLines(list), png) : StarterPresets;
 
         if (!int.TryParse(settings.GetValueOrDefault("ui/Active"), CultureInfo.InvariantCulture, out var active)
             || active < 0 || active >= presets.Count)
-            active = presets.ToList().FindIndex(p => p.Design == current);
+            active = presets.ToList().FindIndex(p => image is null ? p.Image is null && p.Design == current : p.Image == image);
 
         return new AppConfig
         {
             Current = current,
+            Image = image,
+            UseImage = image is not null,
             Presets = presets,
             ActivePreset = active,
             Language = int.TryParse(settings.GetValueOrDefault("ui/Lang"), CultureInfo.InvariantCulture, out var language)
@@ -81,13 +84,18 @@ public static class LegacyImporter
     private static Preset[] ParsePresets(IEnumerable<string> lines, string? png) =>
         [.. lines.Select(line => line.Split('\t'))
             .Where(cells => cells.Length > 1 && !string.IsNullOrWhiteSpace(cells[0]))
-            .Select(cells => new Preset(cells[0].Trim(), ToDesign(
-                [.. Keys.Select((_, i) => Parse(cells.ElementAtOrDefault(i + 1), i))], png)))];
+            .Select(cells => (Name: cells[0].Trim(), Values: Keys.Select((_, i) => Parse(cells.ElementAtOrDefault(i + 1), i)).ToArray()))
+            .Select(p => ToImage(p.Values, png) is { } image
+                ? new Preset(p.Name, CrosshairDesign.Default, image)
+                : new Preset(p.Name, ToDesign(p.Values)))];
 
     private static int Parse(string? text, int index) =>
         Math.Clamp(int.TryParse(text, CultureInfo.InvariantCulture, out var value) ? value : Defaults[index], Min[index], Max[index]);
 
-    private static CrosshairDesign ToDesign(int[] v, string? png) => new()
+    private static CustomImage? ToImage(int[] v, string? png) =>
+        v[10] == 1 && png is not null ? new CustomImage(png, Path.GetFileName(png), Opacity: v[8]) : null;
+
+    private static CrosshairDesign ToDesign(int[] v) => new()
     {
         LineLength = v[0],
         LineThickness = v[1],
@@ -102,7 +110,6 @@ public static class LegacyImporter
         RingThickness = v[15],
         RingSegments = RingStyles[v[16]].Segments,
         RingGapDegrees = RingStyles[v[16]].GapDegrees,
-        ImagePath = v[10] == 1 ? png : null,
         Color = v[12] == 1 ? $"#{v[5]:X2}{v[6]:X2}{v[7]:X2}" : Palette.Legacy[v[13]],
     };
 

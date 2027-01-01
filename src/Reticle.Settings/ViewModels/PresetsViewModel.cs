@@ -32,7 +32,7 @@ public sealed class PresetsViewModel : ViewModelBase
 
     public bool IsEmpty => Cards.Count == 0;
 
-    public void SaveCurrent() => _main.Editor.SaveAsNew();
+    public void SaveCurrent() => _main.Shown.SaveAsNew();
 
     /// <summary>Kartları yeniden kurmak yerine değişenleri günceller; sürgü sürüklerken hiçbiri değişmez.</summary>
     private void Sync()
@@ -43,7 +43,7 @@ public sealed class PresetsViewModel : ViewModelBase
             Cards.RemoveAt(Cards.Count - 1);
         for (var i = 0; i < presets.Count; i++)
         {
-            var isActive = i == _main.Config.ActivePreset;
+            var isActive = _main.Config.IsOnScreen(i);
             if (i < Cards.Count)
                 Cards[i].Refresh(presets[i], isActive);
             else

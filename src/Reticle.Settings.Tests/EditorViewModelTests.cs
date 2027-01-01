@@ -191,41 +191,27 @@ public sealed class EditorViewModelTests : IDisposable
     }
 
     [Fact]
-    public void A_picked_image_survives_the_original_being_deleted()
+    public void The_drawing_stays_editable_while_an_image_is_shown()
     {
-        var source = Path.Combine(_folder, "nişan.png");
-        File.WriteAllBytes(source, Png(32, 16));
-        _editor.UseImage(source);
-        File.Delete(source);
-        Assert.False(_editor.ImageRejected);
-        Assert.True(File.Exists(Sent.ImagePath));
-        Assert.True(_editor.HasImage);
-        Assert.False(_editor.LineSliders[0].IsEnabled);
-        Assert.True(_editor.LookSliders[0].IsEnabled); // opaklık görselde de geçerli
-        Assert.False(_editor.LookSliders[1].IsEnabled);
-        _editor.RemoveImage();
-        Assert.Null(Sent.ImagePath);
-        Assert.True(_editor.LineSliders[0].IsEnabled);
+        var image = new CustomImage("a.png");
+        _main.Update(_main.Config with { Image = image, UseImage = true, Presets = [new("Resim", new(), image)], ActivePreset = 0 });
+        Assert.True(_editor.IsImageShown);
+        Assert.Equal("Unsaved crosshair", _editor.ActiveName); // etkin olan, buradaki çizim değil
+        _editor.TStyle = true;
+        Assert.Equal((true, image), (Sent.TStyle, _main.Config.ShownImage));
+        _editor.Reset();
+        Assert.Equal(0, _main.Config.ActivePreset);
+        _editor.UseDrawing();
+        Assert.False(_editor.IsImageShown);
+        Assert.Equal(image, _main.Config.Image); // görsel silinmez
     }
 
     [Fact]
-    public void Unusable_images_are_rejected_and_nothing_changes()
+    public void Saving_the_drawing_also_shows_it()
     {
-        var file = Path.Combine(_folder, "x.png");
-        foreach (var content in new[] { "png değil"u8.ToArray(), Png(1025, 10), [] })
-        {
-            File.WriteAllBytes(file, content);
-            _editor.UseImage(file);
-            Assert.True(_editor.ImageRejected);
-            Assert.Null(_main.Config.Current.ImagePath);
-        }
-        _editor.UseImage(Path.Combine(_folder, "yok.png"));
-        Assert.True(_editor.ImageRejected);
+        _main.Update(_main.Config with { Image = new("a.png"), UseImage = true });
+        _editor.SaveAsNew();
+        Assert.Equal(("Crosshair 1", false), (_editor.ActiveName, _main.Config.UseImage));
+        Assert.Null(_main.Config.Presets[0].Image);
     }
-
-    /// <summary>Boyut kontrolüne yetecek kadar PNG: imza ve IHDR.</summary>
-    private static byte[] Png(int width, int height) =>
-        [0x89, .. "PNG\r\n\x1A\n"u8, 0, 0, 0, 13, .. "IHDR"u8,
-         (byte)(width >> 24), (byte)(width >> 16), (byte)(width >> 8), (byte)width,
-         (byte)(height >> 24), (byte)(height >> 16), (byte)(height >> 8), (byte)height, 8, 6, 0, 0, 0];
 }

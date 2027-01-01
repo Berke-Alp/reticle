@@ -14,6 +14,11 @@ internal sealed unsafe class OverlayWindow
 
     private static OverlayWindow? s_instance;
 
+    private delegate void Painter(uint* pixels);
+
+    /// <summary>Penceredeki görsel ve dosyasının boyutu.</summary>
+    private readonly record struct DrawnImage(CustomImage Image, int FileWidth, int FileHeight);
+
     private readonly nint _window;
     private readonly uint _taskbarCreated = RegisterWindowMessageW("TaskbarCreated");
     private readonly TrayIcon _tray;
@@ -21,6 +26,7 @@ internal sealed unsafe class OverlayWindow
     private readonly string _windowsLanguage;
     private AppConfig _config;
     private bool _visible;
+    private DrawnImage? _drawn;
 
     public OverlayWindow(AppConfig config, string windowsLanguage)
     {
@@ -75,6 +81,7 @@ internal sealed unsafe class OverlayWindow
                 BringToTop();
                 return 0;
             case WM_DISPLAYCHANGE:
+                _drawn = null;
                 Draw();
                 return 0;
             case TrayIcon.CallbackMessage when lParam == (nint)WM_LBUTTONDBLCLK:
@@ -101,7 +108,7 @@ internal sealed unsafe class OverlayWindow
             || AppConfig.FromUtf8(new ReadOnlySpan<byte>(data->Bytes, data->Length)) is not { } next)
             return 0;
 
-        var redraw = next.Current != _config.Current;
+        var redraw = next.ShownImage != _config.ShownImage || next.ShownImage is null && next.Current != _config.Current;
         _config = next;
         if (redraw)
             Draw();
@@ -141,34 +148,71 @@ internal sealed unsafe class OverlayWindow
 
     private void Draw()
     {
-        var design = _config.Current;
-        if (design.ImagePath is { } path && PngFile.TryLoad(path) is { } image)
-        {
-            Present(image.Width, image.Height, image.Pixels, (byte)(design.Opacity * 255 / 100));
-            return;
-        }
-        var drawn = CrosshairRenderer.Render(design);
-        Present(drawn.Size, drawn.Size, drawn.Pixels, 255);
-    }
-
-    private void Present(int width, int height, uint[] pixels, byte alpha)
-    {
-        const uint primaryMonitor = 1, useAlpha = 2;
+        const uint primaryMonitor = 1;
         var monitor = new MONITORINFO { Size = sizeof(MONITORINFO) };
         GetMonitorInfoW(MonitorFromPoint(default, primaryMonitor), &monitor);
-        var area = monitor.Monitor;
+        var screen = monitor.Monitor;
 
-        var info = new BITMAPINFO { Size = 40, Width = width, Height = -height, Planes = 1, BitCount = 32 };
+        if (_config.ShownImage is { } image && (TryMove(image, screen) || TryDrawImage(image, screen)))
+            return;
+        _drawn = null;
+        var design = CrosshairRenderer.Render(_config.Current);
+        var size = design.Size;
+        var place = new Placement((screen.Right - screen.Left - size) / 2, (screen.Bottom - screen.Top - size) / 2, size, size);
+        Present(screen, place, 255, pixels => design.Pixels.CopyTo(new Span<uint>(pixels, size * size)));
+    }
+
+    /// <summary>Yalnızca yeri değiştiyse dosyayı yeniden okumadan pencereyi kaydırır; fareyle sürüklerken böyle olur.</summary>
+    private bool TryMove(CustomImage image, RECT screen)
+    {
+        if (_drawn is not { } drawn || image != drawn.Image with { X = image.X, Y = image.Y })
+            return false;
+        var (place, visible) = Place(image, drawn.FileWidth, drawn.FileHeight, screen);
+        var (before, visibleBefore) = Place(drawn.Image, drawn.FileWidth, drawn.FileHeight, screen);
+        if (place != visible || before != visibleBefore)
+            return false; // Kenardan taşan parça pencerede yok, yeniden çizilmeli.
+        const uint noSizeNoOrderNoActivate = 0x15;
+        SetWindowPos(_window, 0, screen.Left + place.Left, screen.Top + place.Top, 0, 0, noSizeNoOrderNoActivate);
+        _drawn = drawn with { Image = image };
+        return true;
+    }
+
+    /// <returns>Dosya açılamadıysa false; o zaman çizim gösterilir.</returns>
+    private bool TryDrawImage(CustomImage image, RECT screen)
+    {
+        using var file = PngFile.TryOpen(image.Path);
+        if (file is null)
+            return false;
+        var (place, visible) = Place(image, file.Width, file.Height, screen);
+        Present(screen, visible, (byte)(image.Opacity * 255 / 100), pixels => file.Draw(pixels, place, visible));
+        _drawn = new DrawnImage(image, file.Width, file.Height);
+        return true;
+    }
+
+    /// <summary>Ekrandan taşan parça çizilmez: hem yandaki monitöre geçmesin hem de RAM harcamasın.</summary>
+    private static (Placement Place, Placement Visible) Place(CustomImage image, int width, int height, RECT screen)
+    {
+        int screenWidth = screen.Right - screen.Left, screenHeight = screen.Bottom - screen.Top;
+        var place = image.Place(width, height, screenWidth, screenHeight);
+        return (place, place.Within(screenWidth, screenHeight));
+    }
+
+    /// <param name="place">Pencerenin monitördeki yeri.</param>
+    /// <param name="paint">Sıfırlanmış, <paramref name="place"/> boyutunda premultiplied pikselleri doldurur.</param>
+    private void Present(RECT monitor, Placement place, byte alpha, Painter paint)
+    {
+        const uint useAlpha = 2;
+        var info = new BITMAPINFO { Size = 40, Width = place.Width, Height = -place.Height, Planes = 1, BitCount = 32 };
         uint* bits;
         var screen = GetDC(0);
         var source = CreateCompatibleDC(screen);
         var bitmap = CreateDIBSection(screen, &info, 0, &bits, 0, 0);
         if (bitmap != 0)
         {
-            pixels.CopyTo(new Span<uint>(bits, width * height));
+            paint(bits);
             var previous = SelectObject(source, bitmap);
-            var position = new POINT { X = area.Left + (area.Right - area.Left - width) / 2, Y = area.Top + (area.Bottom - area.Top - height) / 2 };
-            var size = new POINT { X = width, Y = height };
+            var position = new POINT { X = monitor.Left + place.Left, Y = monitor.Top + place.Top };
+            var size = new POINT { X = place.Width, Y = place.Height };
             var origin = default(POINT);
             var blend = new BLENDFUNCTION { SourceAlpha = alpha, Format = 1 };
             UpdateLayeredWindow(_window, screen, &position, &size, source, &origin, 0, &blend, useAlpha);

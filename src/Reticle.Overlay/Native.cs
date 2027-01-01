@@ -84,9 +84,6 @@ internal static unsafe partial class Native
     [StructLayout(LayoutKind.Sequential)]
     public struct GdiplusStartupInput { public uint Version; public nint DebugCallback; public int NoThread, NoCodecs; }
 
-    [StructLayout(LayoutKind.Sequential)]
-    public struct BitmapData { public int Width, Height, Stride, PixelFormat; public void* Scan0; public nint Reserved; }
-
     [LibraryImport("kernel32")] public static partial nint GetModuleHandleW(char* name);
 
     [LibraryImport("user32")] public static partial ushort RegisterClassW(WNDCLASSW* windowClass);
@@ -146,7 +143,15 @@ internal static unsafe partial class Native
     public static partial int GdipCreateBitmapFromFile(string file, nint* bitmap);
     [LibraryImport("gdiplus")] public static partial int GdipGetImageWidth(nint image, int* width);
     [LibraryImport("gdiplus")] public static partial int GdipGetImageHeight(nint image, int* height);
-    [LibraryImport("gdiplus")] public static partial int GdipBitmapLockBits(nint bitmap, RECT* area, uint mode, int format, BitmapData* data);
-    [LibraryImport("gdiplus")] public static partial int GdipBitmapUnlockBits(nint bitmap, BitmapData* data);
+    [LibraryImport("gdiplus")] public static partial int GdipCreateBitmapFromScan0(int width, int height, int stride, int format, void* pixels, nint* bitmap);
+    [LibraryImport("gdiplus")] public static partial int GdipGetImageGraphicsContext(nint image, nint* graphics);
+    [LibraryImport("gdiplus")] public static partial int GdipSetInterpolationMode(nint graphics, int mode);
+    [LibraryImport("gdiplus")] public static partial int GdipSetPixelOffsetMode(nint graphics, int mode);
+    [LibraryImport("gdiplus")] public static partial int GdipCreateImageAttributes(nint* attributes);
+    [LibraryImport("gdiplus")] public static partial int GdipSetImageAttributesWrapMode(nint attributes, int mode, uint color, int clamp);
+    [LibraryImport("gdiplus")] public static partial int GdipDisposeImageAttributes(nint attributes);
+    [LibraryImport("gdiplus")] public static partial int GdipDrawImageRectRectI(nint graphics, nint image, int left, int top, int width, int height,
+        int sourceLeft, int sourceTop, int sourceWidth, int sourceHeight, int unit, nint attributes, nint abort, nint abortData);
+    [LibraryImport("gdiplus")] public static partial int GdipDeleteGraphics(nint graphics);
     [LibraryImport("gdiplus")] public static partial int GdipDisposeImage(nint image);
 }

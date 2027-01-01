@@ -1,0 +1,107 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Reticle.Settings"
+             xmlns:c="using:Reticle.Settings.Controls"
+             xmlns:vm="using:Reticle.Settings.ViewModels"
+             x:Class="Reticle.Settings.Views.ImageView"
+             x:DataType="vm:ImageViewModel">
+  <Grid ColumnDefinitions="*,270">
+    <Border Classes="card" Padding="16" Margin="0,0,14,0">
+      <!-- Üste hizalı: kontroller pencere uzasa da monitörün hemen altında kalır. -->
+      <DockPanel VerticalAlignment="Top">
+        <Border DockPanel.Dock="Top" Classes="section">
+          <TextBlock Text="{l:Say Position}" />
+        </Border>
+
+        <StackPanel DockPanel.Dock="Bottom" Spacing="12">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="{Binding ScreenText}" FontSize="13" Foreground="{StaticResource InkMuted}" VerticalAlignment="Center" />
+            <ListBox Grid.Column="1" Classes="dots" ItemsSource="{Binding Grounds}" SelectedItem="{Binding Ground}"
+                     AutomationProperties.Name="{l:Say Background}">
+              <ListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Orientation="Horizontal" Spacing="4" />
+                </ItemsPanelTemplate>
+              </ListBox.ItemsPanel>
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <Border Width="16" Height="16" CornerRadius="8" Background="{Binding}" />
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </Grid>
+          <StackPanel Orientation="Horizontal" Spacing="8" IsEnabled="{Binding HasImage}">
+            <TextBlock Text="X" VerticalAlignment="Center" />
+            <TextBox Name="XBox" Classes="hex" Width="66" Text="{Binding XText}" MaxLength="6" AutomationProperties.Name="X" />
+            <TextBlock Text="Y" VerticalAlignment="Center" Margin="6,0,0,0" />
+            <TextBox Name="YBox" Classes="hex" Width="66" Text="{Binding YText}" MaxLength="6" AutomationProperties.Name="Y" />
+            <Button Classes="secondary" Content="{l:Say ToCenter}" Command="{Binding ToCenter}" Margin="6,0,0,0" />
+          </StackPanel>
+          <TextBlock Text="{l:Say MoveHint}" FontSize="13" Foreground="{StaticResource InkMuted}" TextWrapping="Wrap" />
+        </StackPanel>
+
+        <!-- Monitör: kalın çerçeve ve içinde ekranın tamamı. -->
+        <Border Margin="0,14" Padding="7" CornerRadius="12" Background="#0B0E0C" BorderBrush="#3A4740" BorderThickness="1"
+                HorizontalAlignment="Center">
+          <Border CornerRadius="4" Background="{Binding Ground}" ClipToBounds="True">
+            <Panel>
+              <Rectangle Width="1" Fill="#73808080" HorizontalAlignment="Center" />
+              <Rectangle Height="1" Fill="#73808080" VerticalAlignment="Center" />
+              <c:ImageStage Name="Stage" Image="{Binding Image}" Screen="{Binding Screen}" ImageOpacity="{Binding PreviewOpacity}"
+                            IsEnabled="{Binding HasImage}"
+                            AutomationProperties.Name="{l:Say MoveImage}" AutomationProperties.HelpText="{l:Say MoveHint}" />
+              <Border IsVisible="{Binding NoImage}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                      Padding="14,8" CornerRadius="8" Background="#0B0E0C">
+                <TextBlock Text="{l:Say PickImageFirst}" />
+              </Border>
+            </Panel>
+          </Border>
+        </Border>
+      </DockPanel>
+    </Border>
+
+    <Border Grid.Column="1" Classes="card" Padding="16">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,12,0,0">
+          <StackPanel IsVisible="{Binding HasImage}">
+            <TextBlock Text="{Binding ActiveName}" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+            <TextBlock Text="{Binding ActiveNote}" FontSize="13" Foreground="{StaticResource InkMuted}" TextWrapping="Wrap" />
+          </StackPanel>
+          <Button Classes="primary" Content="{l:Say SaveAsNew}" Command="{Binding SaveAsNew}" IsEnabled="{Binding CanSave}" />
+          <Button Classes="secondary" Content="{l:Say Update}" Command="{Binding UpdateActive}" IsVisible="{Binding CanUpdate}" />
+        </StackPanel>
+
+        <!-- Kaydırma çubuğu kartın kenar boşluğunda dursun. -->
+        <ScrollViewer Margin="0,0,-14,0">
+          <StackPanel Spacing="18" Margin="0,0,14,0">
+            <Grid ColumnDefinitions="*,Auto" IsEnabled="{Binding HasImage}">
+              <StackPanel Margin="0,0,14,0">
+                <TextBlock Classes="rowTitle" Text="{l:Say UseImage}" />
+                <TextBlock Classes="rowNote" Text="{l:Say UseImageNote}" />
+              </StackPanel>
+              <ToggleButton Grid.Column="1" Theme="{StaticResource Switch}" IsChecked="{Binding UseImage}"
+                            AutomationProperties.Name="{l:Say UseImage}" VerticalAlignment="Top" />
+            </Grid>
+            <StackPanel Spacing="10">
+              <Border Classes="section"><TextBlock Text="{l:Say Image}" /></Border>
+              <StackPanel>
+                <TextBlock Text="{Binding ImageName}" ToolTip.Tip="{Binding ImageName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                <TextBlock Classes="rowNote" Text="{l:Say NoImageNote}" IsVisible="{Binding NoImage}" />
+                <TextBlock Classes="rowNote" Text="{Binding #Stage.SizeText}" IsVisible="{Binding HasImage}" />
+                <TextBlock Classes="rowNote warning" Text="{l:Say ImageRejected}" IsVisible="{Binding ImageRejected}" />
+              </StackPanel>
+              <UniformGrid Rows="1" ColumnSpacing="8">
+                <Button Name="BrowseButton" Classes="secondary" Content="{l:Say Browse}" />
+                <Button Classes="secondary" Content="{l:Say Remove}" Command="{Binding Remove}" IsVisible="{Binding HasImage}" />
+              </UniformGrid>
+            </StackPanel>
+            <StackPanel Spacing="4">
+              <Border Classes="section"><TextBlock Text="{l:Say Look}" /></Border>
+              <ItemsControl ItemsSource="{Binding Sliders}" />
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+  </Grid>
+</UserControl>

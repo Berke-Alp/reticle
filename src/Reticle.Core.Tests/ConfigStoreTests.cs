@@ -113,8 +113,8 @@ public sealed class ConfigStoreTests : IDisposable
         _old.Write("presets.txt", "Resim\t8\t2\t4\t1\t0\t0\t255\t0\t100\t0\t1\t0\t1\t1\n");
         var source = _old.Write("crosshair.png", "png");
         var config = _store.Load(_old.Path);
-        var copy = config.Current.ImagePath;
-        Assert.Equal(copy, config.Presets[0].Design.ImagePath);
+        var copy = config.ShownImage?.Path;
+        Assert.Equal(copy, config.Presets[0].Image?.Path);
         Assert.Equal(Path.Combine(_data.Path, "Reticle", "crosshair.png"), copy);
         Assert.Equal("png", File.ReadAllText(copy!));
         Assert.True(File.Exists(source));

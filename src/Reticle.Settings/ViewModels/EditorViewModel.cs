@@ -5,62 +5,54 @@ namespace Reticle.Settings.ViewModels;
 
 public enum ColorTarget { Crosshair, Outline }
 
-public sealed class EditorViewModel : ViewModelBase
+public sealed class EditorViewModel : CrosshairPage
 {
-    private readonly MainViewModel _main;
-    private readonly ConfigStore _store;
-
-    public EditorViewModel(MainViewModel main, ConfigStore store)
+    public EditorViewModel(MainViewModel main) : base(main)
     {
-        _main = main;
-        _store = store;
         Hex = EditedColor;
 
         LineSliders =
         [
-            new(this, () => Localizer.Say(Text.Length), 0, 40, d => d.LineLength, (d, v) => d with { LineLength = v }, PixelsOrOff),
-            new(this, () => Localizer.Say(Text.Thickness), 1, 10, d => d.LineThickness, (d, v) => d with { LineThickness = v }, Pixels),
-            new(this, () => Localizer.Say(Text.Gap), 0, 20, d => d.Gap, (d, v) => d with { Gap = v }, Pixels),
-            new(this, () => Localizer.Say(Text.Rotation), 0, 359, d => d.Rotation, (d, v) => d with { Rotation = v }, Degrees),
+            Slider(Text.Length, 0, 40, d => d.LineLength, (d, v) => d with { LineLength = v }, PixelsOrOff),
+            Slider(Text.Thickness, 1, 10, d => d.LineThickness, (d, v) => d with { LineThickness = v }, Pixels),
+            Slider(Text.Gap, 0, 20, d => d.Gap, (d, v) => d with { Gap = v }, Pixels),
+            Slider(Text.Rotation, 0, 359, d => d.Rotation, (d, v) => d with { Rotation = v }, Degrees),
         ];
         CenterSliders =
         [
-            new(this, () => Localizer.Say(Text.Size), 0, 40, d => d.CenterSize, (d, v) => d with { CenterSize = v }, PixelsOrOff),
+            Slider(Text.Size, 0, 40, d => d.CenterSize, (d, v) => d with { CenterSize = v }, PixelsOrOff),
             // İçi doluyken etkisi yok; yine de görünür ki kutucuğun neyi açtığı anlaşılsın.
-            new(this, () => Localizer.Say(Text.Thickness), 1, 10, d => d.CenterThickness, (d, v) => d with { CenterThickness = v }, Pixels,
+            Slider(Text.Thickness, 1, 10, d => d.CenterThickness, (d, v) => d with { CenterThickness = v }, Pixels,
                 isUsed: d => !d.CenterFilled),
         ];
         RingSliders =
         [
-            new(this, () => Localizer.Say(Text.Radius), 0, 60, d => d.RingRadius, (d, v) => d with { RingRadius = v }, PixelsOrOff),
-            new(this, () => Localizer.Say(Text.Thickness), 1, 10, d => d.RingThickness, (d, v) => d with { RingThickness = v }, Pixels),
-            new(this, () => Localizer.Say(Text.Segments), 1, 16, d => d.RingSegments, (d, v) => (d with { RingSegments = v }).Clamped(),
+            Slider(Text.Radius, 0, 60, d => d.RingRadius, (d, v) => d with { RingRadius = v }, PixelsOrOff),
+            Slider(Text.Thickness, 1, 10, d => d.RingThickness, (d, v) => d with { RingThickness = v }, Pixels),
+            Slider(Text.Segments, 1, 16, d => d.RingSegments, (d, v) => (d with { RingSegments = v }).Clamped(),
                 v => v == 1 ? Localizer.Say(Text.Full) : v.ToString()),
-            new(this, () => Localizer.Say(Text.RingGap), 5, d => CrosshairDesign.MaxRingGap(d.RingSegments), d => d.RingGapDegrees, (d, v) => d with { RingGapDegrees = v }, Degrees),
+            new(() => Localizer.Say(Text.RingGap), 5, () => CrosshairDesign.MaxRingGap(Design.RingSegments),
+                () => Design.RingGapDegrees, v => Change(Design with { RingGapDegrees = v }), Degrees),
         ];
         RgbSliders = [Channel("R", 16), Channel("G", 8), Channel("B", 0)];
         LookSliders =
         [
-            new(this, () => Localizer.Say(Text.Opacity), 10, 100, d => d.Opacity, (d, v) => d with { Opacity = v },
-                v => Localizer.Language == "tr" ? $"%{v}" : $"{v}%", worksWithImage: true),
-            new(this, () => Localizer.Say(Text.Outline), 0, 3, d => d.Outline, (d, v) => d with { Outline = v }, PixelsOrOff),
+            Slider(Text.Opacity, 10, 100, d => d.Opacity, (d, v) => d with { Opacity = v }, Percent),
+            Slider(Text.Outline, 0, 3, d => d.Outline, (d, v) => d with { Outline = v }, PixelsOrOff),
         ];
 
-        SettingSlider Channel(string name, int shift) => new(this, () => name, 0, 255,
-            _ => Convert.ToInt32(EditedColor[1..], 16) >> shift & 255,
-            (_, v) => WithEditedColor($"#{Convert.ToInt32(EditedColor[1..], 16) & ~(255 << shift) | v << shift:X6}"),
-            v => v.ToString());
+        SettingSlider Slider(Text label, int minimum, int maximum, Func<CrosshairDesign, int> read,
+            Func<CrosshairDesign, int, CrosshairDesign> write, Func<int, string> show, Func<CrosshairDesign, bool>? isUsed = null) =>
+            new(() => Localizer.Say(label), minimum, () => maximum, () => read(Design), v => Change(write(Design, v)), show,
+                isUsed is null ? null : () => isUsed(Design));
 
-        main.PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName == nameof(MainViewModel.CrosshairVisible))
-                Raise(nameof(PreviewOpacity));
-            else if (e.PropertyName == nameof(MainViewModel.Config))
-                Refresh();
-        };
+        SettingSlider Channel(string name, int shift) => new(() => name, 0, () => 255,
+            () => Convert.ToInt32(EditedColor[1..], 16) >> shift & 255,
+            v => Change(WithEditedColor($"#{Convert.ToInt32(EditedColor[1..], 16) & ~(255 << shift) | v << shift:X6}")),
+            v => v.ToString());
     }
 
-    public CrosshairDesign Design => _main.Config.Current;
+    public CrosshairDesign Design => Main.Config.Current;
 
     public IReadOnlyList<SettingSlider> LineSliders { get; }
     public IReadOnlyList<SettingSlider> CenterSliders { get; }
@@ -68,21 +60,10 @@ public sealed class EditorViewModel : ViewModelBase
     public IReadOnlyList<SettingSlider> RgbSliders { get; }
     public IReadOnlyList<SettingSlider> LookSliders { get; }
 
-    /// <summary>Önizlemenin arkasındaki oyun zeminleri: koyu, açık, çimen, tuğla, gökyüzü.</summary>
-    public IReadOnlyList<string> Grounds { get; } = ["#131715", "#D9DEDB", "#3E6B45", "#8A4A42", "#4A6EA8"];
+    /// <summary>Ekranda buradaki çizim değil özel nişangâh var.</summary>
+    public bool IsImageShown => Main.Config.ShownImage is not null;
 
-    public string Ground
-    {
-        get;
-        set
-        {
-            if (value is not null)
-                Set(ref field, value);
-        }
-    } = "#131715";
-
-    /// <summary>Nişangâh ekranda gizliyken önizleme soluklaşır ama düzenlenebilir kalır.</summary>
-    public double PreviewOpacity => _main.CrosshairVisible ? 1 : 0.35;
+    public override double PreviewOpacity => Main.CrosshairVisible ? 1 : 0.35;
 
     public bool TStyle
     {
@@ -152,79 +133,35 @@ public sealed class EditorViewModel : ViewModelBase
 
     public bool HexInvalid { get; private set => Set(ref field, value); }
 
-    public bool HasImage => Design.ImagePath is not null;
-
-    public bool IsDrawn => !HasImage;
-
-    public bool ImageRejected { get; private set => Set(ref field, value); }
-
-    public string ActiveName => Active?.Name ?? Localizer.Say(Text.Unsaved);
-
-    public string ActiveNote => Localizer.Say(
-        Active is null ? Text.UnsavedNote : CanUpdate ? Text.ChangedSinceSave : Text.Saved);
-
-    public bool CanUpdate => Active is { } active && active.Design != Design;
-
     private string EditedColor => ColorTarget == ColorTarget.Outline ? Design.OutlineColor : Design.Color;
-
-    private Preset? Active => _main.Config.ActivePreset is >= 0 and var index ? _main.Config.Presets[index] : null;
 
     /// <summary>Kutudan çıkınca: yarım kalan metin yerine geçerli rengi gösterir.</summary>
     public void TidyHex() => Hex = EditedColor;
 
-    public void UseImage(string file)
+    public void UseDrawing() => Main.Update(Main.Config with { UseImage = false });
+
+    public void Reset() => Main.Update(Main.Config with
     {
-        string? copy = null;
-        try
-        {
-            copy = _store.KeepImage(file);
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            // Okunamayan dosya da uygun olmayan dosya gibi bildirilir.
-        }
-        if (copy is not null)
-            Change(Design with { ImagePath = copy });
-        ImageRejected = copy is null;
-    }
+        Current = CrosshairDesign.Default,
+        ActivePreset = Active is null ? Main.Config.ActivePreset : -1,
+    });
 
-    public void RemoveImage() => Change(Design with { ImagePath = null });
+    public override Preset Capture(string name) => new(name, Design);
 
-    public void SaveAsNew()
-    {
-        var presets = _main.Config.Presets;
-        var number = presets.Count + 1;
-        string name;
-        do
-            name = string.Format(Localizer.Say(Text.NewPresetName), number++);
-        while (presets.Any(p => p.Name == name));
-        _main.Update(_main.Config with { Presets = [.. presets, new Preset(name, Design)], ActivePreset = presets.Count });
-    }
+    protected override bool IsMine(Preset preset) => preset.Image is null;
 
-    public void UpdateActive()
-    {
-        var active = _main.Config.ActivePreset;
-        _main.Update(_main.Config with
-        {
-            Presets = [.. _main.Config.Presets.Select((p, i) => i == active ? p with { Design = Design } : p)],
-        });
-    }
-
-    public void Reset() => _main.Update(_main.Config with { Current = CrosshairDesign.Default, ActivePreset = -1 });
-
-    internal void Change(CrosshairDesign next)
+    private void Change(CrosshairDesign next)
     {
         if (next != Design)
-            _main.Update(_main.Config with { Current = next });
+            Main.Update(Main.Config with { Current = next });
     }
 
     private CrosshairDesign WithEditedColor(string color) => ColorTarget == ColorTarget.Outline
         ? Design with { OutlineColor = color, Outline = Math.Max(Design.Outline, 1) } // kapalı konturun rengi görünmezdi
         : Design with { Color = color };
 
-    private void Refresh()
+    protected override void Refresh()
     {
-        ImageRejected = false;
         // Kullanıcı aynı rengi "ff00aa" diye yazıyorsa kutuya dokunma.
         if (!Palette.TryParseHex(Hex, out var typed) || typed != EditedColor)
             TidyHex();

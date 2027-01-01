@@ -25,6 +25,7 @@
 
     <StreamGeometry x:Key="Logo">M-1.3 -9.4L1.3 -9.4L1.3 -3.4L-1.3 -3.4ZM9.4 -1.3L9.4 1.3L3.4 1.3L3.4 -1.3ZM1.3 9.4L-1.3 9.4L-1.3 3.4L1.3 3.4ZM-9.4 1.3L-9.4 -1.3L-3.4 -1.3L-3.4 1.3ZM4.14 -12.74A13.4 13.4 0 0 1 12.74 -4.14L10.08 -3.28A10.6 10.6 0 0 0 3.28 -10.08ZM12.74 4.14A13.4 13.4 0 0 1 4.14 12.74L3.28 10.08A10.6 10.6 0 0 0 10.08 3.28ZM-4.14 12.74A13.4 13.4 0 0 1 -12.74 4.14L-10.08 3.28A10.6 10.6 0 0 0 -3.28 10.08ZM-12.74 -4.14A13.4 13.4 0 0 1 -4.14 -12.74L-3.28 -10.08A10.6 10.6 0 0 0 -10.08 -3.28ZM1.7 0A1.7 1.7 0 1 1 -1.7 0A1.7 1.7 0 1 1 1.7 0Z</StreamGeometry>
     <StreamGeometry x:Key="IconEditor">M2 5H11M15 5H18M2 10H4M8 10H18M2 15H10M14 15H18M13 3A2 2 0 1 0 13 7A2 2 0 1 0 13 3M6 8A2 2 0 1 0 6 12A2 2 0 1 0 6 8M12 13A2 2 0 1 0 12 17A2 2 0 1 0 12 13</StreamGeometry>
+    <StreamGeometry x:Key="IconImage">M2.5 3.5H17.5V16.5H2.5ZM2.5 14L7 9.5L10.5 13L13 10.5L17.5 15M13 5.8A1.2 1.2 0 1 0 13 8.2A1.2 1.2 0 1 0 13 5.8</StreamGeometry>
     <StreamGeometry x:Key="IconPresets">M3 3H8V8H3ZM12 3H17V8H12ZM3 12H8V17H3ZM12 12H17V17H12Z</StreamGeometry>
     <StreamGeometry x:Key="IconSettings">M10 7A3 3 0 1 0 10 13A3 3 0 1 0 10 7M10 1.5V4M10 16V18.5M1.5 10H4M16 10H18.5M4 4L5.8 5.8M14.2 14.2L16 16M16 4L14.2 5.8M5.8 14.2L4 16</StreamGeometry>
     <StreamGeometry x:Key="IconAbout">M10 2A8 8 0 1 0 10 18A8 8 0 1 0 10 2M10 9V14M10 6V6.2</StreamGeometry>
@@ -230,6 +231,9 @@
       <Style Selector="^:focus-visible /template/ Border#track">
         <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
       </Style>
+      <Style Selector="^:disabled">
+        <Setter Property="Opacity" Value="0.4" />
+      </Style>
     </ControlTheme>
 
     <ControlTheme x:Key="HotkeyButton" TargetType="Button">
@@ -358,6 +362,9 @@
   </Style>
   <Style Selector="TextBlock.rowNote.warning">
     <Setter Property="Foreground" Value="{StaticResource Warning}" />
+  </Style>
+  <Style Selector="Grid.slider:disabled > TextBlock">
+    <Setter Property="Opacity" Value="0.4" />
   </Style>
   <Style Selector="Border.section">
     <Setter Property="BorderBrush" Value="{StaticResource Line}" />

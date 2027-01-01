@@ -4,7 +4,18 @@ using Reticle.Core.Localization;
 
 namespace Reticle.Core;
 
-public sealed record Preset(string Name, CrosshairDesign Design);
+/// <param name="Image">Doluysa preset bir görseldir, <paramref name="Design"/> kullanılmaz.</param>
+public sealed record Preset(string Name, CrosshairDesign Design,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] CustomImage? Image = null)
+{
+    internal Preset Repaired() => Design.ImagePath is { } path
+        ? new Preset(Name, CrosshairDesign.Default, FromFirstRelease(path, Design))
+        : Image?.Clamped() is { } image ? new Preset(Name, CrosshairDesign.Default, image)
+        : new Preset(Name, Design.Clamped());
+
+    internal static CustomImage? FromFirstRelease(string path, CrosshairDesign design) =>
+        new CustomImage(path, Path.GetFileName(path), Opacity: design.Opacity).Clamped();
+}
 
 /// <summary>RegisterHotKey değerleri: Alt=1, Ctrl=2, Shift=4, Win=8 ve sanal tuş kodu.</summary>
 public sealed record Hotkey(uint Modifiers, uint Key)
@@ -12,15 +23,33 @@ public sealed record Hotkey(uint Modifiers, uint Key)
     public static Hotkey Default { get; } = new(3, 0x58); // Ctrl+Alt+X
 }
 
-/// <param name="ActivePreset">Etkin preset'in sırası, yoksa -1. Kurucuda olma nedeni <see cref="CrosshairDesign"/> ile aynı.</param>
-public sealed record AppConfig(int ActivePreset = -1)
+/// <param name="ActivePreset">Son uygulanan veya kaydedilen preset'in sırası, yoksa -1. Kurucuda olma nedeni <see cref="CrosshairDesign"/> ile aynı.</param>
+/// <param name="UseImage">Ekranda çizim değil <see cref="Image"/> gösterilir.</param>
+public sealed record AppConfig(int ActivePreset = -1, bool UseImage = false)
 {
     public CrosshairDesign Current { get; init; } = CrosshairDesign.Default;
+
+    /// <summary>Kapatılsa da unutulmaz, yeniden açılabilir.</summary>
+    public CustomImage? Image { get; init; }
+
+    /// <summary>Ekrandaki görsel; çizim gösteriliyorsa null.</summary>
+    [JsonIgnore]
+    public CustomImage? ShownImage => UseImage ? Image : null;
+
     public IReadOnlyList<Preset> Presets { get; init; } = [];
 
     /// <summary>Null ise Windows'un dili kullanılır.</summary>
     public string? Language { get; init; }
     public Hotkey Hotkey { get; init; } = Hotkey.Default;
+
+    /// <summary>Preset'i ekrana getirir; çizim preset'i görseli, görsel preset'i çizimi değiştirmez.</summary>
+    public AppConfig Apply(int index) => Presets[index] is { Image: { } image }
+        ? this with { Image = image, UseImage = true, ActivePreset = index }
+        : this with { Current = Presets[index].Design, UseImage = false, ActivePreset = index };
+
+    /// <summary>Etkin preset çizimse ama görsel gösteriliyorsa (veya tersi) ekrandaki o değildir.</summary>
+    public bool IsOnScreen(int preset) =>
+        preset == ActivePreset && Presets[preset].Image is null == ShownImage is null;
 
     public byte[] ToUtf8() => JsonSerializer.SerializeToUtf8Bytes(this, ConfigJson.Default.AppConfig);
 
@@ -46,10 +75,14 @@ public sealed record AppConfig(int ActivePreset = -1)
         // JSON, null olamaz denen alanlara da null yazabilir.
         Preset[] presets = [.. (Presets ?? [])
             .Where(p => p is { Design: not null } && !string.IsNullOrWhiteSpace(p.Name))
-            .Select(p => p with { Design = p.Design.Clamped() })];
+            .Select(p => p.Repaired())];
+        var current = Current ?? CrosshairDesign.Default;
+        var image = current.ImagePath is { } path ? Preset.FromFirstRelease(path, current) : Image?.Clamped();
         return this with
         {
-            Current = (Current ?? CrosshairDesign.Default).Clamped(),
+            Current = current.Clamped() with { ImagePath = null },
+            Image = image,
+            UseImage = image is not null && (UseImage || current.ImagePath is not null),
             Presets = presets,
             ActivePreset = ActivePreset >= 0 && ActivePreset < presets.Length ? ActivePreset : -1,
             Language = Language is not null && Strings.Languages.Contains(Language) ? Language : null,

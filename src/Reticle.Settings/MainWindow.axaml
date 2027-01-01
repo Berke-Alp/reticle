@@ -38,6 +38,13 @@
                 <TextBlock Classes="label" Text="{l:Say Editor}" FontSize="15" />
               </StackPanel>
             </RadioButton>
+            <RadioButton Theme="{StaticResource NavButton}" ToolTip.Tip="{l:Say CustomCrosshair}" AutomationProperties.Name="{l:Say CustomCrosshair}"
+                         IsChecked="{Binding Page, Converter={x:Static l:EnumMatch.Instance}, ConverterParameter={x:Static vm:Page.Image}}">
+              <StackPanel Orientation="Horizontal" Spacing="12">
+                <Path Classes="nav" Data="{StaticResource IconImage}" />
+                <TextBlock Classes="label" Text="{l:Say CustomCrosshair}" FontSize="15" />
+              </StackPanel>
+            </RadioButton>
             <RadioButton Theme="{StaticResource NavButton}" ToolTip.Tip="{l:Say Presets}" AutomationProperties.Name="{l:Say Presets}"
                          IsChecked="{Binding Page, Converter={x:Static l:EnumMatch.Instance}, ConverterParameter={x:Static vm:Page.Presets}}">
               <StackPanel Orientation="Horizontal" Spacing="12">
@@ -99,6 +106,8 @@
         <Panel Margin="20,0,20,20">
           <v:EditorView DataContext="{Binding Editor}"
                         IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).Page, Converter={x:Static l:EnumMatch.Instance}, ConverterParameter={x:Static vm:Page.Editor}}" />
+          <v:ImageView DataContext="{Binding Image}"
+                       IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).Page, Converter={x:Static l:EnumMatch.Instance}, ConverterParameter={x:Static vm:Page.Image}}" />
           <v:PresetsView DataContext="{Binding Presets}"
                          IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).Page, Converter={x:Static l:EnumMatch.Instance}, ConverterParameter={x:Static vm:Page.Presets}}" />
           <v:SettingsView DataContext="{Binding Settings}"

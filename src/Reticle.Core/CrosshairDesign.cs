@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Reticle.Core;
 
 public enum CenterShape { Square, Circle, Diamond, Star, Heart, Roof, Triangle, Hexagon }
@@ -8,7 +10,7 @@ public enum CenterShape { Square, Circle, Diamond, Star, Heart, Roof, Triangle, 
 /// varsayılanına değil 0 değerine çekiyor.
 /// </remarks>
 /// <param name="CenterThickness">Merkezin içi boşken (<paramref name="CenterFilled"/> kapalı) kalan çerçevenin kalınlığı.</param>
-/// <param name="ImagePath">Doluysa çizim yerine bu PNG orijinal boyutunda gösterilir.</param>
+/// <param name="ImagePath">Yalnızca 1.0.0 dosyalarında bulunur; okunurken <see cref="CustomImage"/> olur.</param>
 public sealed record CrosshairDesign(
     int LineLength = 8,
     int LineThickness = 2,
@@ -27,7 +29,7 @@ public sealed record CrosshairDesign(
     string OutlineColor = "#000000",
     int Opacity = 100,
     string Color = "#00FF00",
-    string? ImagePath = null)
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? ImagePath = null)
 {
     public static CrosshairDesign Default { get; } = new();
 

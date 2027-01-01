@@ -71,8 +71,8 @@ public sealed class ConfigStore(string folder)
     {
         var config = LegacyImporter.TryImport(legacyFolder);
         // Eskisinde tek görsel vardı; kullanan bütün tasarımlar aynı dosyayı gösterir.
-        if (config is null || config.Presets.Select(p => p.Design).Append(config.Current)
-                .FirstOrDefault(d => d.ImagePath is not null)?.ImagePath is not { } source)
+        if (config is null || config.Presets.Select(p => p.Image).Append(config.Image)
+                .FirstOrDefault(image => image is not null)?.Path is not { } source)
             return config;
         // Eski klasör silinse de görsel kaybolmasın.
         Directory.CreateDirectory(folder);
@@ -80,10 +80,10 @@ public sealed class ConfigStore(string folder)
         File.Copy(source, copy, overwrite: true);
         return config with
         {
-            Current = Moved(config.Current),
-            Presets = [.. config.Presets.Select(p => p with { Design = Moved(p.Design) })],
+            Image = Moved(config.Image),
+            Presets = [.. config.Presets.Select(p => p with { Image = Moved(p.Image) })],
         };
 
-        CrosshairDesign Moved(CrosshairDesign d) => d.ImagePath is null ? d : d with { ImagePath = copy };
+        CustomImage? Moved(CustomImage? image) => image is null ? null : image with { Path = copy };
     }
 }

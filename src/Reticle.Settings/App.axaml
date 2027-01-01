@@ -1,5 +1,6 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Reticle.Settings.ViewModels"
              x:Class="Reticle.Settings.App"
              RequestedThemeVariant="Dark">
   <Application.Styles>
@@ -10,4 +11,15 @@
     </FluentTheme>
     <StyleInclude Source="Theme.axaml" />
   </Application.Styles>
+  <Application.DataTemplates>
+    <DataTemplate DataType="vm:SettingSlider">
+      <Grid Classes="slider" ColumnDefinitions="88,*,52" MinHeight="28" IsEnabled="{Binding IsEnabled}">
+        <TextBlock Text="{Binding Label}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        <Slider Grid.Column="1" Minimum="{Binding Minimum}" Maximum="{Binding Maximum}" Value="{Binding Value}"
+                AutomationProperties.Name="{Binding Label}" />
+        <TextBlock Grid.Column="2" Text="{Binding Display}" Foreground="{StaticResource InkSoft}"
+                   HorizontalAlignment="Right" VerticalAlignment="Center" />
+      </Grid>
+    </DataTemplate>
+  </Application.DataTemplates>
 </Application>

@@ -17,19 +17,28 @@ public sealed class CrosshairPreview : Control
     public static readonly StyledProperty<CrosshairDesign?> DesignProperty =
         AvaloniaProperty.Register<CrosshairPreview, CrosshairDesign?>(nameof(Design));
 
+    public static readonly StyledProperty<CustomImage?> ImageProperty =
+        AvaloniaProperty.Register<CrosshairPreview, CustomImage?>(nameof(Image));
+
     public static readonly DirectProperty<CrosshairPreview, string> SizeTextProperty =
         AvaloniaProperty.RegisterDirect<CrosshairPreview, string>(nameof(SizeText), p => p.SizeText);
 
     private Bitmap? _bitmap;
-    private Bitmap? _image;
-    private string? _imagePath;
+    private readonly ImageFile _image = new();
 
-    static CrosshairPreview() => AffectsRender<CrosshairPreview>(DesignProperty);
+    static CrosshairPreview() => AffectsRender<CrosshairPreview>(DesignProperty, ImageProperty);
 
     public CrosshairDesign? Design
     {
         get => GetValue(DesignProperty);
         set => SetValue(DesignProperty, value);
+    }
+
+    /// <summary>Doluysa çizim yerine bu gösterilir.</summary>
+    public CustomImage? Image
+    {
+        get => GetValue(ImageProperty);
+        set => SetValue(ImageProperty, value);
     }
 
     /// <summary>Ekrandaki gerçek boyut, "44 × 44 px" gibi.</summary>
@@ -44,14 +53,14 @@ public sealed class CrosshairPreview : Control
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == DesignProperty)
+        if (change.Property == DesignProperty || change.Property == ImageProperty)
             Update();
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        if (_bitmap is null && _image is null)
+        if (_bitmap is null && _image.Bitmap is null)
             Update();
     }
 
@@ -59,16 +68,16 @@ public sealed class CrosshairPreview : Control
     {
         base.OnDetachedFromVisualTree(e);
         _bitmap?.Dispose();
-        _image?.Dispose();
-        _bitmap = _image = null;
-        _imagePath = null;
+        _bitmap = null;
+        _image.Dispose();
     }
 
     private void Update()
     {
         if (Design is not { } design)
             return;
-        if (LoadImage(design.ImagePath) is { } image)
+        // Overlay gibi: görsel açılamıyorsa çizim gösterilir.
+        if (_image.Load(Image?.Path) is { } image)
         {
             SizeText = $"{image.PixelSize.Width} × {image.PixelSize.Height} px";
             return;
@@ -89,30 +98,9 @@ public sealed class CrosshairPreview : Control
         SizeText = $"{visible} × {visible} px";
     }
 
-    /// <summary>Overlay gibi: görsel açılamıyorsa çizim gösterilir.</summary>
-    private Bitmap? LoadImage(string? path)
-    {
-        if (path == _imagePath)
-            return _image;
-        _image?.Dispose();
-        _image = null;
-        _imagePath = path;
-        if (path is null)
-            return null;
-        try
-        {
-            _image = new Bitmap(path);
-        }
-        catch (Exception)
-        {
-            // Skia bozuk dosyada farklı türde hatalar atıyor; hepsi "açılamadı" demek.
-        }
-        return _image;
-    }
-
     public override void Render(DrawingContext context)
     {
-        if ((_image ?? _bitmap) is not { } source || Design is not { } design)
+        if ((_image.Bitmap ?? _bitmap) is not { } source)
             return;
         var scaling = this.GetPresentationSource()?.RenderScaling ?? 1;
         double width = source.PixelSize.Width, height = source.PixelSize.Height;
@@ -132,7 +120,7 @@ public sealed class CrosshairPreview : Control
         {
             BitmapInterpolationMode = wholePixels ? BitmapInterpolationMode.None : BitmapInterpolationMode.HighQuality,
         }))
-        using (context.PushOpacity(_image is null ? 1 : design.Opacity / 100.0))
+        using (context.PushOpacity(_image.Bitmap is null ? 1 : (Image?.Opacity ?? 100) / 100.0))
             context.DrawImage(source, new Rect(source.Size), new Rect(corner, size));
     }
 }

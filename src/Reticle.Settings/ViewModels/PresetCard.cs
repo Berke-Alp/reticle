@@ -10,6 +10,7 @@ public sealed class PresetCard(MainViewModel main, int index, Preset preset, boo
 
     public string Name => _preset.Name;
     public CrosshairDesign Design => _preset.Design;
+    public CustomImage? Image => _preset.Image;
     public string ApplyLabel => $"{Localizer.Say(Text.Apply)}: {Name}";
 
     public bool IsActive { get; private set => Set(ref field, value); } = isActive;
@@ -19,7 +20,7 @@ public sealed class PresetCard(MainViewModel main, int index, Preset preset, boo
     /// <summary>Yeniden adlandırma kutusundaki metin.</summary>
     public string NameInput { get; set => Set(ref field, value); } = "";
 
-    public void Apply() => main.Update(main.Config with { Current = Design, ActivePreset = index });
+    public void Apply() => main.Update(main.Config.Apply(index));
 
     public void BeginRename()
     {
@@ -41,7 +42,7 @@ public sealed class PresetCard(MainViewModel main, int index, Preset preset, boo
 
     public void ReplaceWithCurrent() => main.Update(main.Config with
     {
-        Presets = Replaced(_preset with { Design = main.Config.Current }),
+        Presets = Replaced(main.Shown.Capture(Name) ?? _preset),
         ActivePreset = index,
     });
 
@@ -63,6 +64,7 @@ public sealed class PresetCard(MainViewModel main, int index, Preset preset, boo
             _preset = preset;
             Raise(nameof(Name));
             Raise(nameof(Design));
+            Raise(nameof(Image));
             Raise(nameof(ApplyLabel));
         }
         IsActive = isActive;

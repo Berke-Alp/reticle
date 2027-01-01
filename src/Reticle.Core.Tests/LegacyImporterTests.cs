@@ -168,7 +168,7 @@ public sealed class LegacyImporterTests : IDisposable
         _old.Write("crosshair.ini", Ini);
         _old.Write("presets.txt", Presets + "Resim\t8\t2\t4\t1\t0\t0\t255\t0\t100\t0\t1\t0\t1\t1\n");
         var png = _old.Write("crosshair.png", "png");
-        Assert.Equal([null, null, null, png], Import().Presets.Select(p => p.Design.ImagePath));
+        Assert.Equal([null, null, null, png], Import().Presets.Select(p => p.Image?.Path));
     }
 
     [Fact]
@@ -206,10 +206,10 @@ public sealed class LegacyImporterTests : IDisposable
     public void Png_is_used_only_when_enabled_and_present()
     {
         _old.Write("crosshair.ini", Ini.Replace("UsePng=0", "UsePng=1"));
-        Assert.Null(Import().Current.ImagePath);
+        Assert.Null(Import().ShownImage);
         var png = _old.Write("crosshair.png", "png");
-        Assert.Equal(png, Import().Current.ImagePath);
+        Assert.Equal((png, "crosshair.png", 100), (Import().ShownImage?.Path, Import().Image?.Name, Import().Image?.Size));
         _old.Write("crosshair.ini", Ini);
-        Assert.Null(Import().Current.ImagePath);
+        Assert.Null(Import().ShownImage);
     }
 }

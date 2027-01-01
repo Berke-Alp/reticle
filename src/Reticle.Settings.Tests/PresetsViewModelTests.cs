@@ -119,6 +119,23 @@ public sealed class PresetsViewModelTests
     }
 
     [Fact]
+    public void Images_are_saved_shown_and_applied_like_drawings()
+    {
+        var image = new CustomImage("a.png", X: 40, Size: 150);
+        _main.Update(_main.Config with { Image = image, UseImage = true });
+        Assert.DoesNotContain(_presets.Cards, c => c.IsActive); // ekranda B değil görsel var
+        _presets.SaveCurrent();
+        Assert.Equal((image, true), (_presets.Cards[3].Image, _presets.Cards[3].IsActive));
+        _presets.Cards[1].Apply();
+        Assert.Equal((null, Wide), (_main.Config.ShownImage, _main.Config.Current));
+        Assert.Equal([false, true, false, false], _presets.Cards.Select(c => c.IsActive));
+        _presets.Cards[3].Apply();
+        Assert.Equal(image, _overlay.Received[^1].ShownImage);
+        _presets.Cards[0].ReplaceWithCurrent();
+        Assert.Equal(image, _main.Config.Presets[0].Image);
+    }
+
+    [Fact]
     public void Texts_follow_the_language()
     {
         _main.Update(_main.Config with { Language = "tr" });
